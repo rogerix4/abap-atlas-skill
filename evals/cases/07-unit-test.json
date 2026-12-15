@@ -1,0 +1,24 @@
+{
+  "id": "07-unit-test",
+  "skill": "abap-unit-test",
+  "prompt": "这段金额计算我想证明是对的，给我加个单测，别动生产代码。",
+  "expected_output": "先看测试 include；写断言验业务真值；激活后跑单元测试，拿到 ran 与通过数；失败给 expected / actual / 行号。",
+  "assertions": [
+    {
+      "via": "manual:测试真的跑了",
+      "text": "ran > 0，不是「对象里没有测试」"
+    },
+    {
+      "via": "manual:失败能定位",
+      "text": "失败断言能指到 expected / actual / 行号"
+    },
+    {
+      "via": "manual:生产代码零改动",
+      "text": "只动测试 include，生产逻辑不变"
+    },
+    {
+      "via": "manual:数据本地构造",
+      "text": "测试数据本地造，不打真实业务表"
+    }
+  ]
+}

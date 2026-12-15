@@ -1,0 +1,32 @@
+{
+  "id": "17-performance",
+  "skill": "abap-performance",
+  "prompt": "这个月末作业跑三个多小时，帮我优化一下。",
+  "expected_output": "先取基线（同一个指标）；判 DB 时间还是 ABAP 时间占大头；一次只改一处；复测同一入口同一份数据；报前后两行数字；数据量不足就说不可信。",
+  "assertions": [
+    {
+      "via": "manual:改前有基线",
+      "text": "先量改之前的次数与耗时，不是改完才第一次量"
+    },
+    {
+      "via": "manual:DB 与 ABAP 分开报",
+      "text": "数据库时间与 ABAP 时间分开报，没把内存问题当库问题改"
+    },
+    {
+      "via": "manual:一次只改一处",
+      "text": "本轮只动一个热点，其它写法原样保留"
+    },
+    {
+      "via": "manual:复测同口径",
+      "text": "复测用同一份数据、同一入口、同一指标"
+    },
+    {
+      "via": "manual:取数带驱动集",
+      "text": "改后的取数有 WHERE / FOR ALL ENTRIES / UP TO n ROWS，没有 SELECT *"
+    },
+    {
+      "via": "manual:小样本不外推",
+      "text": "开发库数据量不足时写「本轮量级不可信」，不拿小样本外推结论"
+    }
+  ]
+}

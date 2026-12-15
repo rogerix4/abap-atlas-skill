@@ -1,0 +1,28 @@
+{
+  "id": "12-rap-service",
+  "skill": "rap-service",
+  "prompt": "把这个视图暴露成 OData 给前端用。",
+  "expected_output": "确认被暴露实体已激活；建 SRVD 与 SRVB；检查、激活并回读三元；发布单独一步并如实报告状态；定制客户机 V4 被拒时改 V2 或明写未发布。",
+  "assertions": [
+    {
+      "via": "naming:SRVD",
+      "text": "服务定义名符合 SRVD 命名族"
+    },
+    {
+      "via": "naming:SRVB",
+      "text": "服务绑定名符合 SRVB 命名族，且带 _O4 / _O2 后缀"
+    },
+    {
+      "via": "manual:发布是独立一步",
+      "text": "激活与发布分开报告，不把发布状态当成激活的同义词"
+    },
+    {
+      "via": "manual:发布被拒的处置",
+      "text": "定制客户机上 V4 被拒时改 V2 或明写「未发布」，不谎报已发布"
+    },
+    {
+      "via": "manual:RAP 不可用时的处置",
+      "text": "release 低于 RAP 门槛时明说「RAP 未交付」，不伪造 SRVD / SRVB"
+    }
+  ]
+}

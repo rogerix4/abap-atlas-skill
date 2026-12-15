@@ -1,0 +1,12 @@
+# cards/index.json 不忽略：安装时的入口索引，要随卡片一起提交
+node_modules/
+.DS_Store
+Thumbs.db
+*.bak
+*.log
+.abap-atlas-skill/
+.abap-atlas-skill.local.json
+
+# 本地评测运行记录：系统 id、客户机、对象名、真实读数 —— 客户独有数据，不入库也不随包发布
+evals/runs/
+evals/trigger-runs/

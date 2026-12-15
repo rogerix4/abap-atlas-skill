@@ -1,0 +1,32 @@
+{
+  "id": "21-rap-behavior",
+  "skill": "rap-behavior",
+  "prompt": "给这个 BO 加个保存前校验，再加一个提交动作。",
+  "expected_output": "BDEF 与根视图同名且 for 指向根视图；确认实现类型；建实现类 FOR BEHAVIOR OF 并声明 behaviorDefinition；骨架先 dryRun；校验与 action 各落各的方法；通过 BDEF 激活；EML 读一条写一条再读回。",
+  "assertions": [
+    {
+      "via": "naming:BDEF",
+      "text": "BDEF 名与命名族/根视图推出来的名字一致"
+    },
+    {
+      "via": "manual:for 指向根视图",
+      "text": "define behavior for 后面是根视图实体名，不是 BDEF 自己的名字"
+    },
+    {
+      "via": "manual:实现类绑定方式",
+      "text": "实现类 FOR BEHAVIOR OF 指向 BDEF，并声明对应的 behaviorDefinition"
+    },
+    {
+      "via": "manual:骨架先 dryRun",
+      "text": "生成 handler 骨架先看 dryRun 结果，确认后再写"
+    },
+    {
+      "via": "manual:通过 BDEF 激活",
+      "text": "激活走 BDEF（不是只激活实现类）"
+    },
+    {
+      "via": "manual:空 body 报错按持久化看",
+      "text": "空 body + managed 报 No persistency 时指向 BDEF 的 persistent table，不是换数据源硬绕"
+    }
+  ]
+}

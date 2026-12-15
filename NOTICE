@@ -1,0 +1,29 @@
+abap-atlas-skill
+Copyright 2026 rogerix4
+
+This product includes software developed at rogerix4.
+
+------------------------------------------------------------------------
+TRADEMARKS
+------------------------------------------------------------------------
+
+SAP, SAP S/4HANA, SAP NetWeaver, ABAP, SAP Fiori, SAPUI5, SAP HANA and
+other SAP product names are trademarks or registered trademarks of
+SAP SE in Germany and other countries.
+
+This package is an independent, community work. It is NOT published,
+endorsed, sponsored or certified by SAP SE. It contains no SAP
+proprietary source code, no SAP documentation excerpts and no SAP
+system credentials. All ABAP statements, class names, function module
+names and transaction codes referenced in the knowledge sheets are
+used descriptively, as facts about the platform's public interface.
+
+------------------------------------------------------------------------
+THIRD-PARTY COMPONENTS
+------------------------------------------------------------------------
+
+Runtime dependencies: none. The package is plain Node.js ESM and reads
+no network resource at install time.
+
+The optional companion MCP server "abap-atlas" is a separate project
+distributed under its own license and is not bundled here.

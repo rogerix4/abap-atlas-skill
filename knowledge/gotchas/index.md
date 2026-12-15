@@ -1,0 +1,27 @@
+# Gotchas 症状索引
+
+> 一句话：**先按症状查册子，只读命中段落，不把整套知识册通读；真实失败优先补进对应册子或卡片失败表。**
+> 衔接 → `knowledge/route/modes.md`；平台门禁 → `knowledge/intake/platform-gate.md`；质量门 → `knowledge/verify/quality-gates.md`。
+
+| 症状 | 先看哪里 | 关键判据 |
+|---|---|---|
+| RAP 激活报 `Type "<BDEF 名>" is unknown` / `No persistency` / 实现类仍不活跃 | `knowledge/build/rap.md` · `knowledge/build/rap-eml.md` | 实体名等于根视图名；managed 需 `persistent table`；先激活行为池类再激活 BDEF |
+| 选择屏文本空 / ALV 列显示技术名 | `knowledge/build/skeleton.md` · `knowledge/build/alv-common.md` | 补文本元素与三档 `SELTEXT`；文本元素在激活后写 |
+| 取数条件写了值却 0 行 | `knowledge/verify/silent-value.md` · `knowledge/build/sql.md` | CHAR 定长右对齐；先换谓词与字段表示核对 |
+| `SUM` / 聚合看起来没有负号 | `knowledge/verify/query.md` | 判正负用 `WHERE 字段 < 0` 数行数 |
+| 不报错但少行 / 金额差一点 / 条件不生效 | `knowledge/verify/silent-flow.md` · `knowledge/verify/silent-itab.md` · `knowledge/verify/silent-value.md` | 先列可推翻假设，再按证据链取证 |
+| 删除后未激活清单仍有一行 | `knowledge/verify/atlas-evidence.md` | 删除判据用权威读 404/空与目录表；DDIC 删除残留不算 |
+| 传输请求报对象已在别的请求 / 请求锁定 | `knowledge/intake/dev-process.md` | 认领已有请求；属主不是本轮用户先问；释放不可逆 |
+| 目标系统是 ABAP Cloud，却要写经典报表 / 屏幕 / 直接 SELECT | `knowledge/intake/platform-gate.md` | 先判语言版本与 Clean Core 层级；改走 CDS / RAP / 分析 / released API |
+| ATC / ABAP Unit 没跑、空结果、执行被禁 | `knowledge/verify/quality-gates.md` · `knowledge/verify/unit-test.md` | 认运行回包与结果；环境限制写未验，不写成通过 |
+| 改接口/表结构前不知道影响面 | `knowledge/verify/quality-gates.md` | 先 where-used 列引用方，再定回归范围 |
+| 老 release（7.50 等）语法边界报错 | `knowledge/build/sql.md` | 以目标系统语法检查/ATC 为准；混用 `@`、range 后接 `UP TO`、结构列序按老边界处理 |
+| 标准表直写 / `EXEC SQL` / 绕过 Open SQL | `contracts/00-nonnegotiables.md` | 红线 §1；走 BAPI / released API / 标准事务 |
+| 命名族不对 / 重名 | `contracts/10-naming.md` · `config/defaults.json` | 提议 → 查重 → 用户确认 → 才建；正则只在 defaults |
+| ALV 字段目录 / 布局 / 事件表写进 FORM | `knowledge/build/abap-core.md` | ALV 结构按全局边界处理；传出内表与对象引用硬性全局 |
+| 程序抬头 / 事件块 / 段落序不对 | `knowledge/build/skeleton.md` | 套模板；四个事件块保留；变更记录按规则 |
+| 增强点找不到 / 实施类没被调用 | `knowledge/build/enhancement.md` | 先用 where-used 与增强查询列挂点；再证明被调到 |
+| Excel / CSV / xlsx 读写接不上 | `knowledge/build/file-excel.md` · `knowledge/build/file.md` | 先判格式与运行环境（前台/后台）；按对应库能力选路线 |
+| 标准 BAPI / RFC / 接口 | `knowledge/build/bapi-rfc.md` | 先查标准对象与 released 状态；回读签名 |
+| 表单 / 打印 / PDF 输出 | `knowledge/build/print.md` | 按表单类型选路线；渲染与取数分开取证 |
+| 权限 / DCL 不生效 | `knowledge/build/access-control.md` · `knowledge/verify/quality-gates.md` | 注解只声明意图；配 DCL 并用无权限用户验 |

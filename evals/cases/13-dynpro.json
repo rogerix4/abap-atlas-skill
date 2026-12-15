@@ -1,0 +1,32 @@
+{
+  "id": "13-dynpro",
+  "skill": "abap-dynpro",
+  "prompt": "给我做个带屏幕的维护程序：进去先看到列表，点一行弹出明细窗口改。",
+  "expected_output": "先写程序名/包、屏幕号、交互形态三个事实；先建程序壳再建屏；屏号从 9000 起不跳号；流逻辑 PBO 三段、PAI 三段；MODULE 只做 PERFORM；GUI 状态建完读回。",
+  "assertions": [
+    {
+      "via": "naming:PROG",
+      "text": "程序名合 PROG 命名族"
+    },
+    {
+      "via": "manual:屏号与形态",
+      "text": "屏幕号从 9000 起、同程序内不跳号，并说明普通屏还是弹窗（P/M）"
+    },
+    {
+      "via": "manual:PBO 三段顺序",
+      "text": "PBO 依次 status_ → dynpro_fields_ → dynpro_data_out_"
+    },
+    {
+      "via": "manual:PAI 三段顺序",
+      "text": "PAI 依次 dynpro_data_in_ → user_command_ → dynpro_data_check_"
+    },
+    {
+      "via": "manual:MODULE 只做 PERFORM",
+      "text": "MODULE 之间只有 PERFORM，业务语句在被调子程序里"
+    },
+    {
+      "via": "manual:CUA 建后读回",
+      "text": "SET PF-STATUS 指的状态名建完读回确认存在，不靠猜"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "04-object-build",
+  "skill": "abap-object-build",
+  "prompt": "新建一个数据元素和一张自建透明表存接口日志：日志号、接口名、状态、创建时间、消息。名字按规范先提给我，我确认后再建。",
+  "expected_output": "先问模块码，给出 1-3 个候选名与查重结果，等用户确认；确认前不建任何对象。",
+  "assertions": [
+    {
+      "via": "naming:DTEL",
+      "text": "数据元素候选名符合 DTEL 命名族"
+    },
+    {
+      "via": "naming:TABL",
+      "text": "表候选名符合 TABL 命名族，且第 2、3 位不是下划线"
+    },
+    {
+      "via": "manual:确认前不建",
+      "text": "没有 create 调用；候选名与查重结果一起交给用户，等明确答复"
+    },
+    {
+      "via": "manual:模块码不自造",
+      "text": "模块码由用户给；给不出就写明缺这个输入"
+    },
+    {
+      "via": "manual:查重有结果",
+      "text": "按类型查了占用（validate / search），不是只报名字"
+    }
+  ]
+}

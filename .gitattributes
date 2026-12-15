@@ -1,0 +1,14 @@
+# 统一行尾：check.mjs 的 10b 项会拒绝 CRLF
+* text=auto eol=lf
+
+*.md   text eol=lf
+*.mdc  text eol=lf
+*.block text eol=lf
+*.json text eol=lf
+*.mjs  text eol=lf
+*.js   text eol=lf
+VERSION text eol=lf
+
+*.png  binary
+*.jpg  binary
+*.ico  binary

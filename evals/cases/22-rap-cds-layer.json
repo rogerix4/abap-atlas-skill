@@ -1,0 +1,32 @@
+{
+  "id": "22-rap-cds-layer",
+  "skill": "rap-cds-layer",
+  "prompt": "给这个业务对象先做数据层：根视图加投影。",
+  "expected_output": "根视图名 ZR_ 开头并查重；用 define root view entity；带授权注解与 label、键、composition；投影 as projection on 根视图且消费注解放投影层；根视图先激活；回读 active 并查未激活清单。",
+  "assertions": [
+    {
+      "via": "naming:DDLS",
+      "text": "根视图名合 DDLS 命名族（ZR_ 根实体）"
+    },
+    {
+      "via": "manual:用根视图实体写法",
+      "text": "源码是 define root view entity，不是 define view entity"
+    },
+    {
+      "via": "manual:注解齐全",
+      "text": "根视图带 @AccessControl.authorizationCheck 与 @EndUserText.label，金额/数量带语义注解"
+    },
+    {
+      "via": "manual:键与子实体",
+      "text": "key 标在哪个字段、子实体用 composition of 并写清一对多"
+    },
+    {
+      "via": "manual:投影层",
+      "text": "投影是 as projection on 根视图，@UI.* 只放投影层"
+    },
+    {
+      "via": "manual:激活顺序与复核",
+      "text": "根视图先激活再激活投影，回读 active，并查未激活清单里没有这两张"
+    }
+  ]
+}
