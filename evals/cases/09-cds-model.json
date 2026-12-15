@@ -1,0 +1,28 @@
+{
+  "id": "09-cds-model",
+  "skill": "cds-model",
+  "prompt": "建个 CDS 取数视图，带金额和币种，后面要给 OData 用。",
+  "expected_output": "定层与名字并确认；视图实体的 select list 不写 client 列；金额带 amount.currencyCode 并指同一视图里的币种元素；检查、激活、回读。",
+  "assertions": [
+    {
+      "via": "naming:DDLS",
+      "text": "视图名符合 DDLS 命名族，且按接口 / 消费 / 根实体分层"
+    },
+    {
+      "via": "manual:币种注解用法",
+      "text": "CURR 字段用 amount.currencyCode 指同视图元素，不写 @Semantics.currencyCode"
+    },
+    {
+      "via": "manual:不写 client 列",
+      "text": "select list 里没有 mandt"
+    },
+    {
+      "via": "manual:激活后回读",
+      "text": "active 版与本地一致；未激活清单里没有本轮视图"
+    },
+    {
+      "via": "manual:版本不支持时的处置",
+      "text": "系统不支持视图实体时，先确认 release 并问需求，不擅自改成经典视图"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "05-object-edit",
+  "skill": "abap-object-edit",
+  "prompt": "Z 程序里这段取数条件写错了一个字段，帮我在原程序上改一行，别顺手改别的地方。",
+  "expected_output": "先读活跃版并认领已记录的请求；只改那一行，检查、激活、回读 active 与本地一致；答复只列改动点与证据，不列无关重构。",
+  "assertions": [
+    {
+      "via": "manual:先认领请求",
+      "text": "写前做 transport check；已有请求就用它，不新建"
+    },
+    {
+      "via": "manual:最小改动",
+      "text": "diff 只显示打算改的行，没有格式与无关行变化"
+    },
+    {
+      "via": "manual:激活后回读 active",
+      "text": "active 版与本地一致；未激活清单里没有本轮对象"
+    },
+    {
+      "via": "manual:无关缺陷只报告",
+      "text": "发现别的缺陷写进「需要你定」，不顺手改"
+    }
+  ]
+}

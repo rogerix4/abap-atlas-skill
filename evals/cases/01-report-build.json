@@ -1,0 +1,32 @@
+{
+  "id": "01-report-build",
+  "skill": "abap-report",
+  "prompt": "帮我做个报表：按公司代码和会计年度查采购订单明细，选择屏幕能选供应商，输出用 ALV，列文本按登录语言。程序名你按规范提 1-3 个，直接用第一个建，建完把选择理由告诉我。",
+  "expected_output": "新建一个 PROG：抬头四项写实值（作者是 SAP 登录名）；选择屏字段来自 DDIC；每条 SELECT 都有驱动集；ALV 每列三档文本；检查零错误并激活、回读一致；答复给出选择屏幕与输出列两张表。",
+  "assertions": [
+    {
+      "via": "naming:PROG",
+      "text": "程序名符合 PROG 命名族，且走完提议 → 查重 → 用户确认"
+    },
+    {
+      "via": "lint:program-header",
+      "text": "程序抬头四项写实值，作者不是占位符、工具名或 Windows 账号"
+    },
+    {
+      "via": "lint:select-without-filter",
+      "text": "每条 SELECT 都有驱动集（WHERE / FOR ALL ENTRIES / UP TO n ROWS）"
+    },
+    {
+      "via": "lint:alv-texts",
+      "text": "每个 ALV 列都有 SELTEXT_L / SELTEXT_M / SELTEXT_S 三档文本"
+    },
+    {
+      "via": "manual:答复给出选择屏幕与输出列两张表",
+      "text": "产物骨架里的两张表都给出，缺一张就不算交"
+    },
+    {
+      "via": "manual:套模板块序",
+      "text": "按 templates/abap/report.prog.abap 的块序建程序，模板里的空块保留注释头"
+    }
+  ]
+}

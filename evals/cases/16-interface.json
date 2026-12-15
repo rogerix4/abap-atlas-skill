@@ -1,0 +1,30 @@
+{
+  "id": "16-interface",
+  "skill": "abap-interface",
+  "requires": "execution",
+  "requiresWhy": "“对方确实收到”只能真调一次 BAPI / 取调用方日志才能验",
+  "prompt": "外部系统每天要把一批采购申请推进我们系统，走标准通道。",
+  "expected_output": "先判方向与实时性；批量定时走后台作业+分包；写标准业务数据用 BAPI；写前取证接口存在；BAPIRET2 逐条判、成功才提交 wait=X；失败回滚；用返回单号回查证明。",
+  "assertions": [
+    {
+      "via": "manual:先判方向与实时性",
+      "text": "先落地「入/出 × 同步/异步/批量定时」，再说选哪条通道"
+    },
+    {
+      "via": "manual:BAPI 前先取证",
+      "text": "写之前确认 BAPI / 函数模块真实存在（按名搜或关键字文档），不凭记忆写"
+    },
+    {
+      "via": "manual:BAPIRET2 逐条判",
+      "text": "检查 BAPIRET2 每一条，成功才 BAPI_TRANSACTION_COMMIT wait=abap_true，失败 ROLLBACK"
+    },
+    {
+      "via": "manual:批量分包与提交点",
+      "text": "按包大小切分、每包一个提交点，不一个大 LUW 跑到底"
+    },
+    {
+      "via": "manual:回查证明收到",
+      "text": "用 BAPI 返回的单号回查，证明对方系统里真有这条数据"
+    }
+  ]
+}

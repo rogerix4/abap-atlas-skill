@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "note": "发布前隐私扫描。扫描范围 = include 里的目录 × includeExtensions，另有 README / README.zh-CN / CONTRIBUTING / SECURITY。用例题面、模板与配置同样会提交，所以一起扫。命中即可疑，人工判：示例里的占位地址不算，真实主机 / 客户机 / 请求号 / 邮箱算。",
+  "include": ["cards", "knowledge", "contracts", "entry", "agents", "docs", "evals/cases", "templates", "config"],
+  "includeExtensions": [".md", ".mdc", ".block", ".json", ".abap"],
+  "skipPaths": ["tools/sensitive-rules.json", "node_modules", ".git"],
+  "skipExtensions": [".png", ".jpg", ".ico", ".zip", ".pdf"],
+  "allowHosts": ["github.com", "nodejs.org", "docs.claude.com", "modelcontextprotocol.io"],
+  "patterns": [
+    { "id": "winpath", "re": "\\b[A-Za-z]:\\\\", "why": "本机绝对路径" },
+    { "id": "unixhome", "re": "(/home/|/Users/)[A-Za-z0-9._-]+", "why": "本机用户目录" },
+    { "id": "ipv4", "re": "\\b\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\b", "why": "IP 地址" },
+    { "id": "email", "re": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "why": "邮箱" },
+    { "id": "host", "re": "https?://(?!github\\.com|nodejs\\.org|docs\\.claude\\.com|modelcontextprotocol\\.io)[a-z0-9.-]+\\.(com|cn|net|local|internal)", "why": "企业主机名" },
+    { "id": "transport", "re": "\\b(?!DEVK9)[A-Z][A-Z0-9]{2}K\\d{5,6}\\b", "why": "传输请求号（DEVK9… 是占位符）" },
+    { "id": "client", "re": "(客户机|client)\\s*[:：为]?\\s*[\"']?\\d{3}\\b", "why": "客户机号" },
+    { "id": "domain", "re": "\\bsap[a-z0-9-]*\\.(com|cn|net)\\b", "why": "企业域名" }
+  ]
+}

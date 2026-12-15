@@ -1,0 +1,65 @@
+{
+  "name": "abap-atlas-skill",
+  "version": "1.0.0",
+  "description": "ABAP / CDS / RAP skill pack for AI agents, built to pair with the abap-atlas MCP server: task cards, red lines and knowledge sheets.",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "rogerix4",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rogerix4/abap-atlas-skill.git"
+  },
+  "homepage": "https://github.com/rogerix4/abap-atlas-skill#readme",
+  "bugs": {
+    "url": "https://github.com/rogerix4/abap-atlas-skill/issues"
+  },
+  "bin": {
+    "abap-atlas-skill": "./bin/cli.mjs"
+  },
+  "files": [
+    "agents",
+    "bin",
+    "cards",
+    "config",
+    "contracts",
+    "docs",
+    "entry",
+    "knowledge",
+    "templates",
+    "tools",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "SKILL.md",
+    "VERSION"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "index": "node tools/build-index.mjs && node tools/build-routes.mjs",
+    "routes": "node tools/build-routes.mjs",
+    "check": "node tools/check.mjs",
+    "check:nohome": "node tools/check-private.mjs",
+    "lint:test": "node tools/lint.test.mjs",
+    "cli:test": "node tools/cli.test.mjs",
+    "eval:report": "node tools/eval-report.mjs",
+    "test": "node tools/lint.test.mjs && node tools/cli.test.mjs && node tools/build-index.mjs --check && node tools/build-routes.mjs --check && node tools/check.mjs && node tools/check-private.mjs",
+    "prepublishOnly": "npm test",
+    "doctor": "node bin/cli.mjs doctor"
+  },
+  "keywords": [
+    "abap",
+    "sap",
+    "cds",
+    "rap",
+    "fiori",
+    "abap-atlas",
+    "mcp",
+    "agent-skills",
+    "copilot",
+    "claude-code",
+    "codex"
+  ]
+}

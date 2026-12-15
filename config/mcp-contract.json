@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 4,
+  "note": "与 abap-atlas 的唯一静态契约，只记不随它发版而过时的东西：工具名前缀、兼容的版本范围、到哪找上游、台账根目录。工具清单与参数形状**不在这里**：工具名由 tools/check.mjs 拿上游自己报的目录核对（`tools/list` 只报核心集，其余靠 adt_help），参数永远现查工具说明。compatible 是语义化版本范围（空格分隔的比较式同时成立）：1.x 的小版本不用改它，只有上游改名 / 删动作这类大版本变化才动这一行，再跑 tools/sync-contract.mjs 更新两仓 README 的关系图。ci.yml 对 main 跑契约，contract.yml 按发布版本跑。",
+  "server": "abap-atlas",
+  "optional": true,
+  "toolPrefix": "adt_",
+  "compatible": ">=1.0.0 <2.0.0",
+  "upstream": {
+    "mcp": {
+      "command": "node",
+      "args": ["dist/index.js"]
+    },
+    "env": "ABAP_ATLAS_HOME",
+    "siblings": ["../abap-atlas"],
+    "files": {
+      "capability": "docs/CAPABILITY.md",
+      "policy": "docs/CONFIGURATION.md"
+    },
+    "note": "工具名与动作的权威来源是**跑起来的 MCP 服务**：`mcp` 配成你的 MCP 客户端启动它的同一条命令（`command` + `args` + 可选 `cwd` / `env`），tools/check.mjs 会起一次、只问目录（`tools/list` 加 `adt_help`）、问完就关，不碰任何 SAP 系统。`tools/list` 只报核心集；本包引用到而列表里没有的名字，再问一次 `adt_help` —— 名字不存在时它报错，那才是真的没有。服务要能找到自己的配置文件：它先看 cwd，再看 `~/.abap-atlas/config.jsonc` —— 所以最省事的写法是只给命令（装了包就写 `npx -y abap-atlas`，不必写路径），靠用户自己的默认配置；这里的 `cwd` 只是“两个仓库并排”时的开箱默认值。发现顺序是 `ABAP_ATLAS_HOME` → 同级目录；两处都没有就不起进程、只校验前缀 —— 没装 abap-atlas 是正常情况，不是包有问题。`files` 的路径**相对于 abap-atlas 仓库根**，只作指向、不参与判断，过期时会在检查输出里点名。"
+  },
+  "journal": {
+    "root": "~/.abap-atlas/journal",
+    "env": "ABAP_ATLAS_JOURNAL_DIR"
+  }
+}

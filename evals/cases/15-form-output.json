@@ -1,0 +1,30 @@
+{
+  "id": "15-form-output",
+  "skill": "abap-form-output",
+  "requires": "rendering",
+  "requiresWhy": "spool 号 / PDF 路径只有真渲染一次才有；ADT 无渲染入口",
+  "prompt": "把这张交货单做成打印：能前台预览，也能后台批量打 spool。",
+  "expected_output": "确认表单类型、表单名与打印程序名、输出目标；函数名由 SSF_FUNCTION_MODULE_NAME 取；缺省设备落用户主数据；一次真实渲染并给 spool 号或 PDF 路径；表单与程序同包同请求。",
+  "assertions": [
+    {
+      "via": "manual:函数名不硬编码",
+      "text": "打印函数名由 SSF_FUNCTION_MODULE_NAME 按表单名 × 语言取"
+    },
+    {
+      "via": "manual:缺省设备不写死",
+      "text": "缺省输出设备来自用户主数据，代码里没有写死 PRINTER"
+    },
+    {
+      "via": "manual:一次真实渲染",
+      "text": "给一次真实渲染的产物位置（spool 号或 PDF 路径），不是「应该能打」"
+    },
+    {
+      "via": "manual:同包同请求",
+      "text": "表单与打印程序的包和请求号一致，能一起传走"
+    },
+    {
+      "via": "manual:非本地表单不覆盖",
+      "text": "要改的表单不是 $TMP 的 Z/Y 时就停下，不覆盖"
+    }
+  ]
+}

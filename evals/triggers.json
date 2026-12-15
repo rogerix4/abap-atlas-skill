@@ -1,0 +1,324 @@
+{
+  "note": "触发判据的题集。每张卡一组：should（这卡该命中的原话）与 shouldNot（不该命中，并给出该落到的卡）。每卡 5 条该中、3 条不该中；跑一次真实任务发现路由错了，就把那条原话补进对应位置。",
+  "rules": {
+    "perSkill": { "should": 5, "shouldNot": 3 },
+    "passLine": "5 该中 / 3 不该中 全部命中才算这张卡过；不达标只改 description，不许往里堆关键词"
+  },
+  "skills": [
+    {
+      "name": "abap-object-build",
+      "should": [
+        "建个透明表存设备主数据，字段我列给你",
+        "加个数据元素 ZZS_ORDER_NO，类型 CHAR 12",
+        "建个函数模块，给外部系统调用",
+        "新建一个全局类，先出空骨架",
+        "建个消息类，后面校验消息要用"
+      ],
+      "shouldNot": [
+        { "prompt": "老程序里加个字段，顺便把逻辑改一下", "card": "abap-object-edit" },
+        { "prompt": "建个 CDS 取数视图给 OData 用", "card": "cds-model" },
+        { "prompt": "建个 RAP 业务对象，根视图加行为", "card": "rap-cds-layer" }
+      ]
+    },
+    {
+      "name": "abap-object-edit",
+      "should": [
+        "这个老程序要加一列税率，按新口径算",
+        "改一下这段逻辑，数量为 0 时不要带出价格",
+        "修个 bug：交货单过账后状态没更新",
+        "给现有函数模块加一个输入参数，做兼容处理",
+        "这段代码帮我改一下，别动其他地方"
+      ],
+      "shouldNot": [
+        { "prompt": "从零建个类，我要往里写方法", "card": "abap-object-build" },
+        { "prompt": "照另一套系统那张表的逻辑，在这边再做一个", "card": "abap-migrate-object" },
+        { "prompt": "上线前帮我看看这段代码有没有问题", "card": "abap-review" }
+      ]
+    },
+    {
+      "name": "abap-report",
+      "should": [
+        "做个采购订单明细报表，按公司代码和日期选，用 ALV 显示",
+        "新建一个查询程序，选供应商和期间，输出余额清单",
+        "要一张对账表，选择屏幕上能选会计年度，结果能导出 Excel",
+        "写个物料凭证清单程序，能按物料和工厂筛",
+        "从零做一个报表程序，选择屏幕加 ALV，列文本要中文"
+      ],
+      "shouldNot": [
+        { "prompt": "这个老报表要加一列税率，改成按新口径算", "card": "abap-object-edit" },
+        { "prompt": "帮我查一下这个月公司代码 1000 有多少张采购订单", "card": "abap-verify-data" },
+        { "prompt": "报表导出到 Excel 的时候日期列变成数字了，怎么改", "card": "abap-file-io" }
+      ]
+    },
+    {
+      "name": "abap-dynpro",
+      "should": [
+        "做个带屏幕的维护程序，能新增修改删除",
+        "加个弹出窗口，让用户选一个工厂",
+        "这屏上两个字段要按条件显示隐藏",
+        "做个子屏幕，嵌在主程序里显示明细",
+        "屏幕上的按钮点了没反应，流逻辑怎么改"
+      ],
+      "shouldNot": [
+        { "prompt": "做个报表，选择屏幕上选公司代码和期间", "card": "abap-report" },
+        { "prompt": "批量导入数据，用 BDC 录屏", "card": "abap-interface" },
+        { "prompt": "把这批数据导出成 Excel", "card": "abap-file-io" }
+      ]
+    },
+    {
+      "name": "abap-interface",
+      "should": [
+        "调 BAPI 建一张采购订单，抬头和行项目都带",
+        "给外部系统提供 RFC，他们传物料号过来",
+        "用 SUBMIT 跑另一个程序并拿到它的结果",
+        "批量导入一万条供应商，用 BDC 录屏",
+        "把这个处理做成后台作业，每晚跑一次"
+      ],
+      "shouldNot": [
+        { "prompt": "采购订单保存的时候要多一步校验", "card": "abap-enhancement" },
+        { "prompt": "用户上传的 Excel 读进来，按模板校验格式", "card": "abap-file-io" },
+        { "prompt": "查一下昨天接口建了多少张订单", "card": "abap-verify-data" }
+      ]
+    },
+    {
+      "name": "abap-file-io",
+      "should": [
+        "把查询结果导出成 Excel，列格式要能直接用",
+        "读用户上传的模板，填数后再下载",
+        "生成一个 CSV 给财务",
+        "上传文件的时候报错说路径不对",
+        "后台作业里读文件要注意什么"
+      ],
+      "shouldNot": [
+        { "prompt": "从零做个报表，输出 ALV", "card": "abap-report" },
+        { "prompt": "把这张单据打印成 PDF", "card": "abap-form-output" },
+        { "prompt": "把 Excel 里的订单批量建成采购订单", "card": "abap-interface" }
+      ]
+    },
+    {
+      "name": "abap-form-output",
+      "should": [
+        "做个打印程序，把交货单套打出来",
+        "用 SmartForm 生成 PDF 发给客户",
+        "SAPscript 表单里字段取不到值",
+        "套表单输出，页眉要带公司抬头",
+        "Adobe form 渲染报错，帮我看看"
+      ],
+      "shouldNot": [
+        { "prompt": "清单导出 Excel 给用户下载", "card": "abap-file-io" },
+        { "prompt": "做个报表用 ALV 显示明细", "card": "abap-report" },
+        { "prompt": "打印程序的触发按钮放到屏幕上去", "card": "abap-dynpro" }
+      ]
+    },
+    {
+      "name": "abap-enhancement",
+      "should": [
+        "采购订单保存时要多校验一步，数量不能超过合同",
+        "标准功能不够用，想在交货单过账前加逻辑",
+        "用 BAdI 实现，标准程序里那个点能不能挂",
+        "隐式增强点在哪儿，我想塞一段代码",
+        "用户出口和 BTE 该选哪个"
+      ],
+      "shouldNot": [
+        { "prompt": "调 BAPI 建一张销售订单", "card": "abap-interface" },
+        { "prompt": "改一下我们自己的 Z 程序", "card": "abap-object-edit" },
+        { "prompt": "建一张自建表存接口日志", "card": "abap-object-build" }
+      ]
+    },
+    {
+      "name": "abap-unit-test",
+      "should": [
+        "给这段逻辑加个单元测试",
+        "怎么证明这个金额计算是对的",
+        "跑一下测试，看看覆盖率",
+        "测试类怎么建，测试关系怎么挂",
+        "这段代码要能自动测，怎么拆"
+      ],
+      "shouldNot": [
+        { "prompt": "查一下系统里这批单据的对账数", "card": "abap-verify-data" },
+        { "prompt": "帮我 review 这段测试代码", "card": "abap-review" },
+        { "prompt": "单测跑出来和预期不一样，找真因", "card": "abap-debug-silent" }
+      ]
+    },
+    {
+      "name": "abap-review",
+      "should": [
+        "review 一下这段 ABAP",
+        "这个改动上线前帮我看一遍",
+        "这段代码有没有问题，逐条说",
+        "合并前要一份审查结论",
+        "帮我看看这个类写得规不规范"
+      ],
+      "shouldNot": [
+        { "prompt": "能交了吗，请求号传了没", "card": "abap-deliver" },
+        { "prompt": "这个程序跑得太慢，优化一下", "card": "abap-performance" },
+        { "prompt": "跑出来数字不对，找找原因", "card": "abap-debug-silent" }
+      ]
+    },
+    {
+      "name": "abap-debug-silent",
+      "should": [
+        "金额差一分，怎么都对不上",
+        "报表少了几行，别人跑同样的条件是对的",
+        "这个条件不生效，IF 里怎么都进不去",
+        "某几个字段是空的，但表里有值",
+        "昨天还好今天不对，什么都没改"
+      ],
+      "shouldNot": [
+        { "prompt": "查一下这个月 1000 公司有多少张发票", "card": "abap-verify-data" },
+        { "prompt": "这个程序月末跑不动，要优化", "card": "abap-performance" },
+        { "prompt": "程序 dump 了，报 CX_SY_CONVERSION_NO_NUMBER", "card": "abap-object-edit" }
+      ]
+    },
+    {
+      "name": "abap-performance",
+      "should": [
+        "这个报表跑得太慢，都超时了",
+        "月末跑不动，要压到半小时内",
+        "导不出来，前台一直转圈",
+        "帮我看看这个程序慢在哪",
+        "优化一下这段循环，数据量很大"
+      ],
+      "shouldNot": [
+        { "prompt": "金额差一分，数对不上", "card": "abap-debug-silent" },
+        { "prompt": "月底这批未清项有多少条，帮我查一下", "card": "abap-verify-data" },
+        { "prompt": "上线前 review 一下这次优化", "card": "abap-review" }
+      ]
+    },
+    {
+      "name": "abap-verify-data",
+      "should": [
+        "帮我查一下这个数是多少",
+        "这批采购订单现在是什么状态",
+        "系统里有多少条未清项",
+        "这套系统什么版本，装了哪些组件",
+        "核对一下这张表和报表的数对不对"
+      ],
+      "shouldNot": [
+        { "prompt": "查出来和报表对不上，要找真因", "card": "abap-debug-silent" },
+        { "prompt": "查完帮我把程序逻辑改一下", "card": "abap-object-edit" },
+        { "prompt": "要做张新报表查这个", "card": "abap-report" }
+      ]
+    },
+    {
+      "name": "abap-deliver",
+      "should": [
+        "能交了吗，还缺什么",
+        "请求号传了吗，传输顺序对不对",
+        "上生产要准备什么",
+        "还有没清的残留对象和调试断点吗",
+        "这次改动怎么给用户证据"
+      ],
+      "shouldNot": [
+        { "prompt": "帮我把这个改动 review 一遍", "card": "abap-review" },
+        { "prompt": "激活失败，报错怎么修", "card": "abap-object-edit" },
+        { "prompt": "服务绑定发布了没", "card": "rap-service" }
+      ]
+    },
+    {
+      "name": "abap-migrate-object",
+      "should": [
+        "照这个程序再做一个，改个名字",
+        "从别的系统把这套逻辑搬过来",
+        "把这个类复制一份改成新用途",
+        "老程序重建，依赖顺序怎么排",
+        "搬过来之后两边差异怎么核"
+      ],
+      "shouldNot": [
+        { "prompt": "从零建个结构一样的表", "card": "abap-object-build" },
+        { "prompt": "在这个老程序上加个字段", "card": "abap-object-edit" },
+        { "prompt": "两套系统的数据对比一下", "card": "abap-verify-data" }
+      ]
+    },
+    {
+      "name": "abap-tech-design",
+      "should": [
+        "出个技术方案，这个需求怎么落",
+        "拆成哪几个对象，先后顺序是什么",
+        "先设计再写，接口怎么定",
+        "用哪种做法更合适，给个方案",
+        "这个需求的验收怎么定"
+      ],
+      "shouldNot": [
+        { "prompt": "读一下这个 FS，翻成开发逻辑", "card": "fs-intake" },
+        { "prompt": "方案不用了，直接建表", "card": "abap-object-build" },
+        { "prompt": "方案里的表结构帮我建出来", "card": "abap-object-build" }
+      ]
+    },
+    {
+      "name": "fs-intake",
+      "should": [
+        "读一下这个 FS，按它开发",
+        "把这份说明书的业务逻辑翻成 ABAP 实现",
+        "FS 里的字段怎么落到 DDIC",
+        "需求里的控制流整理成开发步骤",
+        "这份需求有哪些没写清，列出来"
+      ],
+      "shouldNot": [
+        { "prompt": "按这个需求出个技术方案", "card": "abap-tech-design" },
+        { "prompt": "直接按需求建对象", "card": "abap-object-build" },
+        { "prompt": "照这个老程序复刻一套", "card": "abap-migrate-object" }
+      ]
+    },
+    {
+      "name": "cds-model",
+      "should": [
+        "建个 CDS 取数视图",
+        "加个值帮助视图给搜索帮助用",
+        "给这个 CDS 加 DCL 授权",
+        "CDS 里的语义注解怎么写",
+        "建个视图给 OData 当数据源，先不暴露"
+      ],
+      "shouldNot": [
+        { "prompt": "建 RAP 的根视图和投影", "card": "rap-cds-layer" },
+        { "prompt": "建张透明表", "card": "abap-object-build" },
+        { "prompt": "把这张视图发布成 OData 服务", "card": "rap-service" }
+      ]
+    },
+    {
+      "name": "rap-cds-layer",
+      "should": [
+        "建个 RAP 业务对象，先做数据层",
+        "根视图实体加投影视图",
+        "define root view entity 怎么写",
+        "BO 的数据模型怎么分层",
+        "RAP 第一步的视图建不出来"
+      ],
+      "shouldNot": [
+        { "prompt": "建个普通 CDS 取数视图", "card": "cds-model" },
+        { "prompt": "建服务定义和服务绑定", "card": "rap-service" },
+        { "prompt": "给 BO 加校验和行为", "card": "rap-behavior" }
+      ]
+    },
+    {
+      "name": "rap-behavior",
+      "should": [
+        "这个 BO 要能改，加上行为定义",
+        "给 BO 加个校验，数量不能为负",
+        "加个 action，点按钮触发过账",
+        "做 managed BO，实现类怎么建",
+        "行为实现类里的方法不知道写什么"
+      ],
+      "shouldNot": [
+        { "prompt": "只读的 OData 服务，不要行为", "card": "rap-service" },
+        { "prompt": "先建根视图实体", "card": "rap-cds-layer" },
+        { "prompt": "标准 BO 不够用，挂个 BAdI", "card": "abap-enhancement" }
+      ]
+    },
+    {
+      "name": "rap-service",
+      "should": [
+        "做个 OData 服务给前端用",
+        "建个 service binding 并发布",
+        "把这张视图暴露成服务",
+        "服务起不来，前端 404",
+        "服务发布了但前端还是报错"
+      ],
+      "shouldNot": [
+        { "prompt": "建这个服务要用的 CDS 视图", "card": "cds-model" },
+        { "prompt": "建 BO 的数据层", "card": "rap-cds-layer" },
+        { "prompt": "服务里要加保存校验", "card": "rap-behavior" }
+      ]
+    }
+  ]
+}

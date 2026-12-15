@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "note": "项目层空壳：复制到包外私有层后填写。只写与 config/defaults.json 不同的项；相同项不要重复写。真实项目代号 / 登录名 / 系统一律不进本包。",
+  "defaultProject": "<项目代号>",
+  "projects": {
+    "<项目代号>": {
+      "patterns": {
+        "PROG": "<覆盖正则，例：^ZFI[RIECBF]\\d{4}$>",
+        "DTEL": "<只会写不同的键；键名必须是 config/defaults.json 里已有的 ADT 类型，禁止新增>",
+        "SRVD": "<例：^ZSD_+[A-Z0-9_]+$>"
+      },
+      "lengthLimits": {
+        "dataElement": 0,
+        "field": 0
+      },
+      "moduleCodes": {
+        "<模块码>": "<含义>"
+      },
+      "programTypeCodes": {
+        "<类型码>": "<含义>"
+      }
+    }
+  }
+}

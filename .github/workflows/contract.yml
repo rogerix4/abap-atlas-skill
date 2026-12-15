@@ -1,0 +1,46 @@
+# 契约：由 abap-atlas 发版后 dispatch 触发，或用 workflow_dispatch 手工按版本跑。
+# 不需要 SAP 凭据：只起 MCP、问 tools/list 与 adt_help，核对 skill 文档里的工具 / 动作 / 参数名，
+# 并核对两个仓库 README 里的关系图块与 config/mcp-contract.json 一致。
+name: contract
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "abap-atlas release version, e.g. 1.0.0"
+        required: true
+  repository_dispatch:
+    types: [atlas-release]
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.event.inputs.version || github.event.client_payload.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: 校验输入
+        shell: bash
+        run: |
+          if [ -z "$VERSION" ]; then
+            echo "version is empty"
+            exit 1
+          fi
+          echo "contract against abap-atlas v$VERSION"
+      - name: 下载并解包 release tarball
+        shell: bash
+        run: |
+          url="https://github.com/rogerix4/abap-atlas/releases/download/v${VERSION}/abap-atlas-${VERSION}.tgz"
+          mkdir -p ../abap-atlas-pkg
+          curl -fsSL "$url" -o ../abap-atlas-pkg/abap-atlas.tgz
+          tar -xzf ../abap-atlas-pkg/abap-atlas.tgz -C ../abap-atlas-pkg
+          chmod +x ../abap-atlas-pkg/package/dist/native/linux-x64/atlas-server.single || true
+          # 服务启动要一份配置；示例配置足够问目录（不连 SAP）。
+          cp ../abap-atlas-pkg/package/abap-atlas.config.example.jsonc ../abap-atlas-pkg/package/abap-atlas.config.jsonc
+      - name: 契约检查（必须有上游）
+        env:
+          ABAP_ATLAS_HOME: ../abap-atlas-pkg/package
+        run: node tools/check.mjs --require-upstream
