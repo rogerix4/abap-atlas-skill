@@ -21,6 +21,8 @@ block: cds
 | **名字与包** | `naming.patterns.DDLS` + 查重 + 用户确认 | 视图**建成不能改名**，只能删了重建 |
 | **形态** | `define view entity`（优先；老 release 不支持）还是经典 `define view` | 经典形态必须给 `@AbapCatalog.sqlViewName`；不支持实体时先问需求 |
 
+> 名字对齐：经典视图的 SQL 视图名（`@AbapCatalog.sqlViewName`）可直接作为名字传给 `adt_object_read` / `adt_object_meta`，工具会在同一次调用里映射到 CDS 视图（`DDLS`）并在回包给 `typeNote`；视图有/无 DDL 源都不需要先猜类型。
+
 ## 3. 步骤（变更/交付按序，不跳步）
 
 > 平台前提：先按 `knowledge/intake/platform-gate.md` 确认语言版本与系统能力（CDS / DCL / released 视图可用性）。

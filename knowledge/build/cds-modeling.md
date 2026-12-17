@@ -9,6 +9,7 @@
 > 起名走 `contracts/10-naming.md` §2 的四步：提议 → 查重 → 用户确认 → 才建。
 
 - **新建优先 `define view entity`**；系统写不下去才退经典 `define view` —— 经典形态**必须**给 `@AbapCatalog.sqlViewName`（底层 SQL 视图名，上限见 `lengthLimits.sqlViewName`，且唯一）；视图实体**不给**这个注解。
+  - 老 release 上 CDS 视图名会长到 SE11 输不全：可以直接拿 `@AbapCatalog.sqlViewName` 作为名字调 `adt_object_read` / `adt_object_meta`，工具会在同一次调用里映射到 CDS 视图（`DDLS`）并回 `typeNote`，不需要自己先去查映射表。
 - **三层按前缀分工**：接口视图只读表 / 基础视图并沉淀口径；消费视图只投影接口视图并挂消费侧注解；根视图实体给 RAP 用，行为定义与它同名（前缀表见 `naming.patterns`）。
 - **分层不许倒挂**：消费视图直接读底层表 = 违规（评审会拦）。
 - **select list 不写 client 列**：`mandt` / `v.mandt` / `key Mandt` 一律不写 —— 框架会隐式加一列。真要暴露只用 `EXPOSE CLIENT AS <列名>`。

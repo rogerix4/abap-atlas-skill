@@ -18,7 +18,7 @@
 - 各系统地址、客户机号、账号 —— 用 `adt_system_list` / `adt_system_facts` 现查，包不存；
 - 工具的调用形状、返回字段、错误码、重试策略 —— 工具自己的说明与回包就是答案，包写了只会写旧（`check.mjs` 的「写法」一节会拦下来）。
 
-**联动**：两仓只通过 MCP 的自描述面（`tools/list` · `adt_help` · `adt_catalog_search`）与一份生成的关系图契约相连。关系图由 `config/mcp-contract.json` 经 `tools/sync-contract.mjs` 同步进两仓 README；`tools/check.mjs --require-upstream` 在 CI 里对着运行中的服务器核对工具/动作/参数，`abap-atlas` 发版后 dispatch 触发同一条检查。**MCP 已机判或已在文档里写清的规则，本包不复述**：发现重复就删，只留判断、顺序、验收与 ABAP 知识。
+**联动**：两仓只通过 MCP 的自描述面（`tools/list` · `adt_help` · `adt_catalog_search`）与一份生成的关系图契约相连。关系图由 `config/mcp-contract.json` 经 `tools/sync-contract.mjs` 同步进两仓 README；工具/动作/参数的核对只在**有上游时**发生：本地两仓并排时 `tools/check.mjs` 自动核对，`abap-atlas` 发版后由 `contract.yml` 按发布版本触发同一条检查（`--require-upstream`）。`ci.yml` 不克隆上游 main，所以上游改名、换代、临时坏掉都不会拖红本仓的日常提交。**MCP 已机判或已在文档里写清的规则，本包不复述**：发现重复就删，只留判断、顺序、验收与 ABAP 知识。
 
 反过来，本包必须有的：**七条红线**（MCP 不知道你在写什么）、**命名流程**（要不要问用户）、**验收判据**（什么叫完成）、**每类任务的执行顺序**。
 
@@ -230,9 +230,8 @@ knowledge/        55 册知识：core gotcha / reference / 案例库，按开发
 
 ```mermaid
 flowchart LR
-  P["skill 仓库 push / PR"] --> P1["prefix job<br/>无上游：结构 / 写法 / 前缀必绿"]
-  P --> P2["contract job<br/>克隆 abap-atlas main → 构建<br/>用示例配置启动 MCP"]
-  P2 --> P3["check.mjs --require-upstream<br/>核对工具 / 动作 / 参数 / 版本 / README 契约块"]
+  P["skill 仓库 push / PR"] --> P1["ci.yml prefix job<br/>无上游：结构 / 写法 / 前缀必绿"]
+  L["本地两仓并排"] --> P3["check.mjs --require-upstream<br/>核对工具 / 动作 / 参数 / 版本 / README 契约块"]
   R["abap-atlas 打 tag 发 release"] -->|"release.yml dispatch atlas-release"| C["skill contract.yml"]
   C --> C1["下载 tarball → 解包 → 示例配置启动 MCP"]
   C1 --> C2["check.mjs --require-upstream"]

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "note": "与 abap-atlas 的唯一静态契约，只记不随它发版而过时的东西：工具名前缀、兼容的版本范围、到哪找上游、台账根目录。工具清单与参数形状**不在这里**：工具名由 tools/check.mjs 拿上游自己报的目录核对（`tools/list` 只报核心集，其余靠 adt_help），参数永远现查工具说明。compatible 是语义化版本范围（空格分隔的比较式同时成立）：1.x 的小版本不用改它，只有上游改名 / 删动作这类大版本变化才动这一行，再跑 tools/sync-contract.mjs 更新两仓 README 的关系图。ci.yml 对 main 跑契约，contract.yml 按发布版本跑。",
+  "note": "与 abap-atlas 的唯一静态契约，只记不随它发版而过时的东西：工具名前缀、兼容的版本范围、到哪找上游、台账根目录。工具清单与参数形状**不在这里**：工具名由 tools/check.mjs 拿上游自己报的目录核对（`tools/list` 只报核心集，其余靠 adt_help），参数永远现查工具说明。compatible 是语义化版本范围（空格分隔的比较式同时成立）：1.x 的小版本不用改它，只有上游改名 / 删动作这类大版本变化才动这一行，再跑 tools/sync-contract.mjs 更新两仓 README 的关系图。ci.yml 只跑不需上游的检查，不跟上游 main；契约由 contract.yml 按发布版本（或手工 workflow_dispatch）跑，本地两仓并排时 check.mjs 也自动核对。",
   "server": "abap-atlas",
   "optional": true,
   "toolPrefix": "adt_",

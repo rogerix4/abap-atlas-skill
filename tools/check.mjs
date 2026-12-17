@@ -1,6 +1,6 @@
 // 包自身的一致性检查。发布前必跑；退出码 0 才算过。
 // 用法：node tools/check.mjs [--quiet] [--require-upstream]
-//   --require-upstream  契约检查：找不到或起不来上游 abap-atlas 直接算失败（CI 契约 job 用）
+//   --require-upstream  契约检查：找不到或起不来上游 abap-atlas 直接算失败（contract.yml / 手工按版本核对用）
 //
 // 查二十三件事（规范见 contracts/）：
 //   1) 命名族：patterns / templates 键一致、正则可编译
