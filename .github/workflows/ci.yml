@@ -6,8 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# 本工作流不跟上游 abap-atlas 的 main：不克隆、不构建它，永远只跑不需要上游的检查。
+# 工具面契约（核对工具 / 动作 / 参数 / 版本）由 contract.yml 在 abap-atlas 发版后或手工
+# workflow_dispatch 按发布版本跑；本地两仓并排时 `node tools/check.mjs` 也会自动核对。
 jobs:
-  # 无上游也能跑：结构、写法、前缀。这里必绿。
   prefix:
     runs-on: ubuntu-latest
     steps:
@@ -20,30 +22,8 @@ jobs:
         run: |
           node tools/lint.test.mjs
           node tools/cli.test.mjs
-      - name: 包检查（只校验前缀）
+      - name: 包检查（无上游时只校验前缀）
         run: node tools/check.mjs
       - name: 私有层检查
         run: node tools/check-private.mjs
 
-  # 契约：必须有上游跑得起来，失败就是红。上游跟 main；按发布版本的契约由 contract.yml 跑。
-  contract:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-      - name: 取上游 abap-atlas（main）
-        run: git clone --depth 1 https://github.com/rogerix4/abap-atlas.git ../abap-atlas
-      # 目录得由跑起来的服务回答（`tools/list` + `adt_help`），所以得先构建它。
-      - name: 构建上游客户端
-        run: |
-          cd ../abap-atlas
-          npm ci
-          npm run build
-          chmod +x dist/native/linux-x64/atlas-server.single
-      # 服务启动要一份配置；示例配置足够问目录（不连 SAP）。
-      - name: 用示例配置启动服务
-        run: cp ../abap-atlas/abap-atlas.config.example.jsonc ../abap-atlas/abap-atlas.config.jsonc
-      - name: 契约检查（必须有上游）
-        run: node tools/check.mjs --require-upstream

@@ -18,6 +18,7 @@
 - **要总数就另发一条 `COUNT(*)` 核对**：取回来的行数不是总数，两个数对得上才算取全。
 - **视图不是表**：`DD02L` 只有表与视图的头，视图字段照样查 `DD03L`；行数据从视图本身取。
 - 通道能接哪种语句、投影要不要别名、能不能聚合 ⇒ 工具自己的说明与回包就是答案，本册不转述。
+- **DDIC 同名与 7.50 过滤**：表 / 结构 / 表类型 / 视图 / CDS 视图撞名时，直接把用户给的名字交给 `adt_object_read` / `adt_object_meta` / `adt_object_bundle` / `adt_outline`，工具会在同一次调用里按 quickSearch 纠正类型并回 `requestedType` / `resolvedType` / `typeNote`；经典 CDS 的 SQL 视图名也会自动映射到 `DDLS`。7.50 的带 `WHERE` 查询或过滤预览会由工具自动改走 `/datapreview/ddic` 的完整 `SELECT`，回包带 `ddic-statement` 路由标记；不要因一次 freestyle 名字报错就不再过滤。
 - 要全量就下载，不靠翻页猜。
 
 ## 二、查询通道的规矩：以工具回包为准

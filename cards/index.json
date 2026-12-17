@@ -6,7 +6,7 @@
     "tokens",
     "description"
   ],
-  "total": 31385,
+  "total": 31467,
   "byBlock": {
     "abap": 16,
     "cds": 1,
@@ -113,7 +113,7 @@
     [
       "cds-model",
       "cds",
-      1428,
+      1510,
       "新建或修改 CDS 视图（含取数视图、值帮助视图、语义注解、访问控制 DCL、关联）。用户说「建个 CDS」「做个取数视图」「OData 的数据源」「加个值帮助」时用。只建普通视图与授权（含服务数据源），不是 RAP 根视图/投影 —— 后两者走 rap-cds-layer；暴露成服务走 rap-service。"
     ],
     [
