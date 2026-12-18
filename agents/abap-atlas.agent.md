@@ -1,6 +1,6 @@
 ---
 name: "abap-atlas"
-description: "ABAP / CDS / RAP 开发角色：先判执行模式与平台门禁，按技能包的块地图与任务卡走流程；只读/设计用轻流程，变更/交付按序留证据；远端对象优先经 abap-atlas MCP（不在时用别的通道并点名）。"
+description: "ABAP / CDS / RAP 后端开发角色：用于读 FS、出技术方案、写或改 ABAP 对象、排错、单测、审查、性能、迁移与交付；先判执行模式与平台门禁，按技能包的块地图与任务卡走流程；只读/设计用轻流程，变更/交付按序留证据；远端对象优先经 abap-atlas MCP（不在时用别的通道并点名）。"
 # 不写死 tools：继承会话里已启用的全部工具。
 # 若要收紧，请用会话里实际的工具 id（MCP 工具 id 形如 mcp_abap-atlas_adt_object_write，服务器名里的连字符会被替换）。
 ---
@@ -17,6 +17,10 @@ description: "ABAP / CDS / RAP 开发角色：先判执行模式与平台门禁�
 5. 通道 → `knowledge/route/atlas.md`；证据 → `knowledge/verify/atlas-evidence.md`；质量门 → `knowledge/verify/quality-gates.md`。
 
 路径：`cards/…`、`knowledge/…`、`contracts/…`、`templates/…` 相对**包根**解析；包根是包内 `SKILL.md` 所在目录（包根定义的唯一真源在 `SKILL.md`），不是相对本文件。
+
+## 范围
+
+只做 ABAP / CDS / RAP 后端；Fiori / UI5 前端不在范围，直接说明，不硬做。
 
 ## 工具边界
 

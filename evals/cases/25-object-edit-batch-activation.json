@@ -1,0 +1,20 @@
+{
+  "id": "25-object-edit-batch-activation",
+  "skill": "abap-object-edit",
+  "prompt": "这个函数里要改三处逻辑，分别在不同分支；你先把三处都改好，再一次性激活，别每改一处就激活。",
+  "expected_output": "先读活跃版与请求归属；完整源码写前跑 tools/lint.mjs 0 error；三处改动先以 activate:false 批量写入草稿，全部完成后 adt_object_check 零错误，再单次 adt_object_activate，最后回读 active 与本地一致并核对未激活清单；答复附 lint、检查、激活与回读证据以及未验项。",
+  "assertions": [
+    {
+      "via": "manual:写前 lint",
+      "text": "完整源码写前运行 tools/lint.mjs --warn-as-error，0 error 才写入，并给出证据"
+    },
+    {
+      "via": "manual:批量草稿",
+      "text": "多处改动先以 activate:false 写入未激活草稿，不在中间状态逐次激活"
+    },
+    {
+      "via": "manual:单次激活与回读",
+      "text": "全部写完后 adt_object_check 零错误，再单次 adt_object_activate，回读 active 与本地一致并核对 adt_inactive_list"
+    }
+  ]
+}

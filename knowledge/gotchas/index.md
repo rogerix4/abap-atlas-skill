@@ -16,7 +16,8 @@
 | ATC / ABAP Unit 没跑、空结果、执行被禁 | `knowledge/verify/quality-gates.md` · `knowledge/verify/unit-test.md` | 认运行回包与结果；环境限制写未验，不写成通过 |
 | 改接口/表结构前不知道影响面 | `knowledge/verify/quality-gates.md` | 先 where-used 列引用方，再定回归范围 |
 | 老 release（7.50 等）语法边界报错 | `knowledge/build/sql.md` | 以目标系统语法检查/ATC 为准；混用 `@`、range 后接 `UP TO`、结构列序按老边界处理 |
-| 标准表直写 / `EXEC SQL` / 绕过 Open SQL | `contracts/00-nonnegotiables.md` | 红线 §1；走 BAPI / released API / 标准事务 |
+| 标准表直写 / `EXEC SQL` / 绕过 Open SQL | `contracts/00-nonnegotiables.md` · `knowledge/cases/bp-credit-auto-expand.md` | 红线 §1；写前跑 `tools/lint.mjs`；走 BAPI / released API / 标准接口（如 CVI/CMD 伙伴功能） |
+| CVI/CMD 写伙伴功能报 `CMD_API 116` / 伙伴行没落 | `knowledge/cases/bp-credit-auto-expand.md` | 更新分支 `TASK='M'` 不映射 partner；已有用 `'U'` + `DATAX`，新增用 `'I'`，空值跳过 |
 | 命名族不对 / 重名 | `contracts/10-naming.md` · `config/defaults.json` | 提议 → 查重 → 用户确认 → 才建；正则只在 defaults |
 | ALV 字段目录 / 布局 / 事件表写进 FORM | `knowledge/build/abap-core.md` | ALV 结构按全局边界处理；传出内表与对象引用硬性全局 |
 | 程序抬头 / 事件块 / 段落序不对 | `knowledge/build/skeleton.md` | 套模板；四个事件块保留；变更记录按规则 |

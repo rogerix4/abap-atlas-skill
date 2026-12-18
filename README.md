@@ -38,7 +38,7 @@ channel you have. The pack always owns judgement and process.
 - 两种执行模式：只读 / 设计用高自由度（目标 + 约束 + 完成判据）；变更 / 交付用低自由度（按序、留证据、不跳步）
 - 平台门禁：先判系统/版本、ABAP 语言版本与 Clean Core 扩展层级，再选实现路线
 - 质量门：语法、ABAP Unit、ATC、where-used、授权、传输按项目要求留证据
-- 55 册知识，按开发阶段分目录（`route` `intake` `build` `verify` `deliver` `domain` `gotchas`），另有 `cases` 实施案例库
+- 55 册知识，按阶段分目录（`route` `intake` `build` `verify` `deliver` `domain` `gotchas` `cases` 实施案例库）
 - 7 条红线 + 命名流程（提议 → 查重 → 用户确认 → 才建）
 - 确定性规则交给 `abap-atlas` MCP（装了才有）：包 / 对象名白名单、系统模式、SQL 只读、回读校验
 - 本包不带钩子：判断、顺序、验收与入口纪律都在规则、卡片与知识册里

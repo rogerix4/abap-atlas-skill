@@ -4,6 +4,26 @@ Notable changes to this package, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-18
+
+### Changed
+
+- `cards/abap-object-edit/SKILL.md` now requires a local `node tools/lint.mjs <file> --warn-as-error`
+  pass with 0 errors before any write, uses the batch `activate:false` → `adt_object_check` → single
+  `adt_object_activate` → active read-back state machine, and requires interface/BDT/import runtime
+  evidence or an explicit "unverified" note.
+- `knowledge/route/modes.md` and `knowledge/verify/atlas-evidence.md` record the read plan/evidence
+  ledger, branch enumeration, runtime evidence for standard interfaces, and transport booking
+  confirmation through the object booking or `E071`/`E070`.
+- `knowledge/cases/bp-credit-auto-expand.md` now covers CVI/CMD partner functions (`CMD_API 116`,
+  `CMDS_EI_FUNCTIONS` task flags, empty-value protection) and create/modify paths; the gotcha index
+  links to it and the case index adds trigger terms.
+- Two behavior eval cases were added (`24-standard-table-guard`, `25-object-edit-batch-activation`),
+  and `cards/index.json` was regenerated.
+- Documentation updates: check counts are now 23 in the PR template and CONTRIBUTING; USAGE section
+  numbering, DESIGN cases directory, README knowledge/cases grouping and the backend-only agent
+  scope were aligned; `evals/README.md` spacing was cleaned.
+
 ## [1.0.1] - 2026-12-17
 
 ### Changed

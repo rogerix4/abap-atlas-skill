@@ -9,7 +9,7 @@ npm test        # lint 单测 + 包检查 + 私有层检查
 npm run index   # 改过卡片的 frontmatter 或正文长度后，刷新 cards/index.json
 ```
 
-`npm run check` 的门是硬要求，红了先修再提 PR。它查二十二项，其中六项与内容强相关：
+`npm run check` 的门是硬要求，红了先修再提 PR。它查二十三项，其中这几类与内容强相关：
 
 - **工具面**：卡片里出现的 `adt_*` 与 `action=` 对着跑着的 MCP 核（`config/mcp-contract.json` 里配了上游怎么找）。
 - **写法**：模棱两可词、工具层事实、参数清单、历史叙事。
