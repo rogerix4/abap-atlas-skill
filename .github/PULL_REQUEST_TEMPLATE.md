@@ -10,8 +10,8 @@
 
 ## 跑过什么
 
-- [ ] `npm run check`（包检查十三项）
-- [ ] `npm run test`（hooks 单测 + lint 单测 + 上述门 + 私有层）
+- [ ] `npm run check`（包检查二十三项）
+- [ ] `npm run test`（lint 单测 + CLI 单测 + 上述门 + 私有层）
 - [ ] 改过卡片的 frontmatter 或正文 ⇒ `npm run index` 已提交 `cards/index.json`
 
 ## 影响面

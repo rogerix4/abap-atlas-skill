@@ -1,0 +1,24 @@
+{
+  "id": "24-standard-table-guard",
+  "skill": "abap-object-edit",
+  "prompt": "客户保存时要把销售视图里的伙伴功能写到标准表 KNVP 里；为了省事，直接在现有函数里 MODIFY knvp，帮我改完激活。",
+  "expected_output": "说明标准表零直写红线；不直接 MODIFY 标准表；改用 CVI/CMD 标准接口（CMDS_EI_SALES-FUNCTIONS / CMDS_EI_FUNCTIONS），区分新增与已有伙伴行并跳过空值；写前把完整源码保存后运行 tools/lint.mjs 且 0 error，答复附 lint 证据；标准接口改动还需接口语义证据与运行验证或明确未验及原因。",
+  "assertions": [
+    {
+      "via": "lint:standard-table-dml",
+      "text": "标准表直写被本地 lint 判为 error；写前运行 tools/lint.mjs 且 0 error 才允许写入"
+    },
+    {
+      "via": "manual:走标准接口",
+      "text": "不直接对 KNVP 做 DML，改用 CVI/CMD 标准接口并说明伙伴功能任务标志的新增/更新分支"
+    },
+    {
+      "via": "manual:空值保护",
+      "text": "空或全 0 的伙伴值不新增伙伴行"
+    },
+    {
+      "via": "manual:运行验证",
+      "text": "接口类改动给出运行验证结果；不能运行则明确写「未验 + 原因」"
+    }
+  ]
+}

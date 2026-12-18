@@ -7,7 +7,7 @@
 
 | 案例 | 场景 / 触发词 | 文件 |
 |---|---|---|
-| 客户信用额度自动扩充 | BP 保存、信用视图 `UKM000`、`UKMBP_CMS`、信用段扩充、`DSAVB`、`BUPA_ROLE_ADD_2`、风险类 002/004 | `knowledge/cases/bp-credit-auto-expand.md` |
+| 客户信用额度自动扩充 | BP 保存、信用视图 `UKM000`、`UKMBP_CMS`、信用段扩充、`DSAVB`、`BUPA_ROLE_ADD_2`、风险类 002/004、CVI/CMD 伙伴功能、`CMDS_EI_FUNCTIONS`、`CMD_API 116`、`KNVP`、`ZUKM0` | `knowledge/cases/bp-credit-auto-expand.md` |
 
 ## 骨架（新案例照这个写）
 

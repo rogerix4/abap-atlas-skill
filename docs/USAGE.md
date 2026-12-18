@@ -62,7 +62,7 @@ abap-atlas-skill install --client claude,agents-md --apply   # 另加全局指�
 - 标记块模式（`CLAUDE.md` / `AGENTS.md` / `GEMINI.md` / `CONVENTIONS.md`）**只追加一段**，你原来的内容一字不动；卸载时按标记摘掉。
 - 外来同名文件**默认不动**，会列出来告诉你是哪个；`--force` 才覆盖，且先备份成 `<文件名>.<时间戳>.bak`。
 
-## 二之二、多条 AI 客户端（`--for`）
+## 三、多条 AI 客户端（`--for`）
 
 skill 的格式是通用的（`<根>/<名字>/SKILL.md` + description），同一份包能直接被多家客户端读到。`--for` 选**哪些根**：
 
@@ -86,7 +86,7 @@ skill 的格式是通用的（`<根>/<名字>/SKILL.md` + description），同�
 | 通用 `.agents` 约定 | `--for agents` → `.agents/skills/abap-atlas/` | 手动调用该 skill | 客户端自己的 MCP 配置，server 名保持 `abap-atlas` |
 | 多家共用 | `--for copilot,claude,agents` | 只有 Copilot 生成 agent，其余放指针 | 同上 |
 
-## 三、用户级安装（跨仓库）
+## 四、用户级安装（跨仓库）
 
 ```powershell
 abap-atlas-skill install --user          # 预演
@@ -103,7 +103,7 @@ abap-atlas-skill uninstall --user --apply
 不写 `instructions/`、不写 prompt。旧的摊开式安装（七个目录 + `instructions/abap-atlas.instructions.md` + `abap-atlas.prompt.md`）在升级时按旧清单清掉：哈希对得上才删，你改过的留着并列出。
 不写任何钩子。外来同名文件默认不动；`--force` 先备份成 `<文件名>.<时间戳>.bak`。本包 agent 叫 `abap-atlas`。
 
-## 四、验一遍
+## 五、验一遍
 
 ```powershell
 node .github/skills/abap-atlas/tools/check.mjs   # 结构 / 死链 / 工具 id / 占位名 / 隐私
@@ -119,7 +119,7 @@ node .github/skills/abap-atlas/tools/config.mjs --print
 | `!` | 与你的环境有关（例如没在本项目里找到 MCP 配置） | 自己确认 |
 | `✗` | 包体本身有问题 | 重跑 `install --apply` |
 
-## 五、日常怎么用
+## 六、日常怎么用
 
 装好后**不需要记命令**。代理读 agent 与 `SKILL.md`，再按块地图找卡片：
 
@@ -210,7 +210,7 @@ flowchart TD
 - 没选 agent、没输命令、也没装 `--client` 全局入口的对话不加载本包；普通会话里直接调 MCP 工具不受任务卡与红线约束。
 - 只有在 skill 流程里才会按任务卡调用 `adt_*` 工具；会话里没有 MCP 时走无 MCP 分支。
 
-## 六、卸载
+## 七、卸载
 
 ```powershell
 abap-atlas-skill uninstall            # 预演
@@ -219,7 +219,7 @@ abap-atlas-skill uninstall --apply
 
 只删**记录里哈希对得上**的文件。你改过的文件会列出来保留；标记块按标记摘掉，你自己的内容留着。
 
-## 七、各客户端能得到什么
+## 八、各客户端能得到什么
 
 默认只有一个入口：**agent**（工作区 `.github/agents/abap-atlas.agent.md`，用户级 VS Code 的 `User/prompts/abap-atlas.agent.md`）。
 选中它之后，它按包里的块地图与卡片走。要额外的全局入口就加 `--client`：
@@ -234,7 +234,7 @@ abap-atlas-skill uninstall --apply
 
 **本包不带平台钩子**：机器拦截由 abap-atlas MCP 的工具校验与包内脚本（lint / naming）负责。没有 MCP 时只少 MCP 这一层，七条红线、命名流程、任务卡全都在，靠模型自己遵守。
 
-## 八、常见问题
+## 九、常见问题
 
 **装完代理没反应** —— agent 在不在？`doctor` 会列出 skill 目录与 agent 的绝对路径；再确认你在客户端里选了这个 agent（用户级装法要重启一次会话才能在列表里看到）。
 
