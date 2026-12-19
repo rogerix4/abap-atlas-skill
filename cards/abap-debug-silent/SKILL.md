@@ -33,7 +33,7 @@ block: abap
 3. **取证**：每一层都用一条查询把假设变成事实 —— 先证明「这一层的数据是对的」，再往下一层。
 4. **看运行痕迹**：短转储（有 dump 时）· 运行跟踪（慢或路径不明）· 应用日志 · DB 负载统计。
 5. **最小修复**：只改造成差异的那一处（局部改用行区间改，改完回读一遍）；改完回到第 1 步的两条事实重跑。
-   - （有 abap-atlas 时：`adt_data_sql` · `adt_dump` · `adt_trace` · `adt_application_log` · `adt_sql_monitor` · `adt_object_patch`）
+   - （有 abap-atlas 时：`adt_data_sql` · `adt_dump` · `adt_trace` · `adt_application_log` · `adt_logpoint` · `adt_object_patch`）
 6. **回归**：同一批输入再跑一遍；能写单测就补一条（`abap-unit-test`）。
 
 ## 4. 产物

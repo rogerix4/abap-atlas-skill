@@ -12,7 +12,7 @@
 | 3 | 服务定义 | `adt_object_create`（`SRVD`） | 同上 |
 | 4 | 服务绑定 | `adt_object_create`（`SRVB`，`serviceDefinition` + `bindingType`） | `adt_object_meta` 回读 + `adt_release_service publish` |
 
-- ⚠️ **`adt_validate_name` 是建前名字可用性校验，不是对象校验**：建成后再跑必回不可用，**别当失败**；要证据用 `adt_object_read` / `adt_object_meta`。
+- ⚠️ 建前查重用 `adt_search` 精确名确认对象不存在；建好后的证据用 `adt_object_read` / `adt_object_meta`。
 - 服务绑定**无源码**，回读比元数据：是否 active · 绑定类型 · 所引服务定义；**发布是额外写操作**（`adt_release_service`），未发布就说未发布。
 
 **根视图**必须用 `define root view entity`（比 `define view entity` 多 `root`）：

@@ -49,7 +49,7 @@
 
 1. **编译期** → 把系统里那份源码读回来（报错文本指向别处）；诊断一次常只报第一条。
 2. **运行期 dump** → 看 ST22 的**原文**与归属（`adt_dump`）。
-3. **慢 / 超时** → `adt_trace` / `adt_sql_monitor` + `knowledge/build/performance.md`。
+3. **慢 / 超时** → `adt_trace` / `adt_application_log` / `adt_dump` + `knowledge/build/performance.md`。
 4. **结果不对但没报错** → 按「最近改过什么」逐条对；用搜索找同类写法对照，再回本册逐现象对号。
 5. **追「我写的 `MEMORY ID` 谁在读」** → 在 `EXPORT … TO MEMORY ID` 处设语句断点，再在 `IMPORT` 上设断点。
 6. **新增真实报错** → 原文 + 归属 + 处理补进本册对应段，别只留异常名。

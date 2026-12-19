@@ -192,7 +192,7 @@
     "note": "未出现在 lengthLimits 的类型 = 上限未核，以建对象报错为准。"
   },
   "enforcement": {
-    "tableNameNoUnderscoreAt2and3": "abap-atlas adt_object_create / adt_validate_name（MCP 本机校验）",
+    "tableNameNoUnderscoreAt2and3": "abap-atlas adt_object_create（创建时校验）",
     "transportDescriptionAscii": "abap-atlas adt_transport_write action=create（MCP 本机校验）",
     "standardTableDml": "tools/lint.mjs（产物判据）",
     "namingFamily": "contracts/10-naming.md（流程：提议 → 查重 → 用户确认；不机判）",

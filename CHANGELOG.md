@@ -4,6 +4,22 @@ Notable changes to this package, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] - 2026-12-19
+
+### Changed
+
+- Updated the naming flow after `adt_validate_name` was removed: pre-create existence checks use
+  `adt_search` and `adt_package action=get`, while validation belongs to `adt_object_create` and
+  read-back; adjusted `README.md`, `config/defaults.json`, `contracts/10-naming.md` and
+  `knowledge/build/rap.md`.
+- Removed keyword-documentation-tool references after `adt_keyword_doc` was removed: statement and
+  parameter evidence now cites readable implementations or knowledge sheets, with an explicit
+  "unverified" outcome when no evidence is available; updated the non-negotiables contract, the
+  interface card, the RAP knowledge sheet and evaluation case `16-interface`.
+- Replaced removed runtime diagnostics in the debug-silent card and knowledge sheets with the
+  remaining `adt_dump`, `adt_trace`, `adt_application_log` and `adt_logpoint` guidance.
+- Regenerated `cards/index.json` and route metadata.
+
 ## [1.0.2] - 2026-12-18
 
 ### Changed

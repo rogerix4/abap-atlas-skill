@@ -22,7 +22,7 @@
 
 | 要写什么 | 先查什么 |
 |---|---|
-| 关键词 / 语句形状 | `adt_keyword_doc`（系统自带 F1） |
+| 关键词 / 语句形状 | 读现有对象的实现（`adt_object_read`）或知识册；工具面不再提供 F1 文档查询，取不到证据写「未验」 |
 | 表名 | `DD02L`（连 `TABCLASS` 一起看，`INTTAB` 是结构不是表） |
 | 列名 | `SELECT FIELDNAME FROM DD03L WHERE TABNAME = '<表>'` |
 | 列语义 | 列名对不代表语义对：`adt_data_sql` 看取值域，或查文本表 `DD04T` / `DD07T` |
