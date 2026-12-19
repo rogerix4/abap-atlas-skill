@@ -253,10 +253,10 @@ agent 只在 `--for` 里含 `copilot` 时一起装（选它才会用本包）；
 | 规则 | 由谁拒 / 判 |
 |---|---|
 | 包白名单、对象名白名单、系统模式、目的地/传输请求白名单、SQL 只读、锁、回读校验 | `abap-atlas` 的 policy 与工具 |
-| 建表 / 结构时名字第 2、3 位是下划线 | `adt_object_create` 与 `adt_validate_name` 的本机校验（`TABL` / `STRU`） |
+| 建表 / 结构时名字第 2、3 位是下划线 | `adt_object_create` 的创建校验（`TABL` / `STRU`）+ `config/defaults.json` / `tools/config.mjs` |
 | 传输请求描述写非 ASCII | `adt_transport_write action=create` 的本机校验 |
 | 标准表直写、无驱动集取数、ALV 文本等源码判据 | `tools/lint.mjs`（写前/审查/自检调用） |
-| 命名族、长度、模板 | `config/defaults.json` + `tools/config.mjs` / `adt_validate_name` |
+| 命名族、长度、模板 | `config/defaults.json` + `tools/config.mjs`（建前查重用 `adt_search`） |
 | 块地图路由与卡片 description 同步 | `tools/build-routes.mjs --check` 与 `check.mjs` |
 
 **它不知道这个名字在你项目里合不合适 —— 该问用户的一个都不能省。**

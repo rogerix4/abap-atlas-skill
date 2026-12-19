@@ -19,7 +19,7 @@ block: abap
 |---|---|---|
 | **方向** | 出（本系统调别人）/ 入（别人调本系统） | 选错通道，白写 |
 | **实时性** | 同步 / 异步 / 批量定时 | 同步做批量 ⇒ 超时 |
-| **对端有没有标准通道** | 按名搜 BAPI / 函数；关键字语义查系统的关键字文档 | 自造写库通道 = 踩红线 |
+| **对端有没有标准通道** | 按名搜 BAPI / 函数；语句与参数语义按可引用实现或知识册核对 | 自造写库通道 = 踩红线 |
 
 ## 3. 步骤（变更/交付按序，不跳步）
 
@@ -36,7 +36,7 @@ block: abap
 | 批量录屏（无 BAPI） | BDC：`BDCDATA` + `CALL TRANSACTION … USING` |
 | 大批量定时 | 后台作业 + 分包 + 提交点 |
 
-2. **写之前取证**：先确认对端接口 / BAPI / 函数存在；`SUBMIT` / `CALL TRANSACTION` 的参数语义查系统的关键字文档（不按记忆写）。
+2. **写之前取证**：先确认对端接口 / BAPI / 函数存在；`SUBMIT` / `CALL TRANSACTION` 的参数语义按可引用实现或知识册核对（不按记忆写）。
 3. **实现**：
    - BAPI：`CALL FUNCTION` → 检查 `BAPIRET2` **每一条** → 成功才 `BAPI_TRANSACTION_COMMIT EXPORTING wait = abap_true`，失败 `BAPI_TRANSACTION_ROLLBACK`。
    - RFC：函数必须勾远程启用；连接参数由用户在 SM59 配，代码里只引用逻辑目标。
@@ -45,7 +45,7 @@ block: abap
 4. **批量**：按包大小切、每包一个提交点、错误收集到日志表；**不要一个大 LUW 跑到底**。
 5. **检查 → 激活 → 回读**：先检查、再激活，然后读 `active` 版本确认真值。
 6. **证明对方收到**：BAPI 用返回的单号回查；RFC 用调用方日志；BDC 用错误日志与目标单据；`SUBMIT` 用拿到的列表行数。
-   - （有 abap-atlas 时：`adt_search` · `adt_keyword_doc` · `adt_object_check` · `adt_object_activate` · `adt_object_read`）
+   - （有 abap-atlas 时：`adt_search` · `adt_object_check` · `adt_object_activate` · `adt_object_read`）
 
 ## 4. 产物
 
