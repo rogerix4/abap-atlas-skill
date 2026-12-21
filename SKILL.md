@@ -1,8 +1,7 @@
 ---
 name: abap-atlas
-description: "ABAP / CDS / RAP 后端任务包（唯一的 skill 入口）：先判执行模式与平台门禁，按块地图与卡片 description 选任务卡，远端对象优先经 abap-atlas MCP，交付时给回读证据。只在选中 abap-atlas agent 或手动 /abap-atlas 时使用。"
+description: "SAP ABAP / CDS / RAP backend skill: read an FS, design, create or change ABAP objects, test, review, transport and deliver. Use for SAP ABAP, CDS, RAP, DDIC, ATC, ABAP Unit or transport work. ABAP / CDS / RAP 后端任务包：先判执行模式与平台门禁，按块地图与卡片 description 选任务卡，远端对象优先经 abap-atlas MCP。"
 user-invocable: true
-disable-model-invocation: true
 argument-hint: "任务、对象名或 FS 路径，例如「给 ZMMR100 加一列」「按这个 FS 出技术方案」"
 ---
 # ABAP 任务包入口

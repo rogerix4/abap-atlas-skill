@@ -1,6 +1,6 @@
 # 安装与使用
 
-> 一句话：**包体是一个 skill 目录，入口只有 agent 一个；MCP 自己配，本包不含连接。**
+> 一句话：**包体是一个 skill 目录，入口是 skill 的 description 与 agent 两个；MCP 自己配，本包不含连接。**
 
 ## 全流程
 
@@ -49,7 +49,7 @@ abap-atlas-skill install --client claude,agents-md --apply   # 另加全局指�
 ```text
 <仓库>/
   .github/
-    agents/abap-atlas.agent.md        ← 唯一的默认入口：选中它才会用本包
+    agents/abap-atlas.agent.md        ← 角色入口：选中它进入本包
     skills/abap-atlas/                ← 唯一的 skill 目录，包体全在里面
       SKILL.md                        入口：路由到块地图与卡片
       cards/<名>/SKILL.md             21 张任务卡
@@ -58,7 +58,7 @@ abap-atlas-skill install --client claude,agents-md --apply   # 另加全局指�
 ```
 
 - **只有一个 skill 目录**：卡片、知识册、红线、模板、工具全在 `skills/abap-atlas/` 里面按名字细分，不会把七个目录铺到 `.github/` 下。
-- **只有 agent 是入口**：不动 `copilot-instructions.md`、`CLAUDE.md`、`AGENTS.md`、`.cursor/rules`、`.windsurf/rules`、`CONVENTIONS.md` —— 那些文件一装就全局生效。要它们加 `--client`（`copilot` / `claude` / `cursor` / `agents-md` / `gemini-md` / `windsurf` / `aider` / `all`）。
+- **入口只走 skill 与 agent**：不动 `copilot-instructions.md`、`CLAUDE.md`、`AGENTS.md`、`.cursor/rules`、`.windsurf/rules`、`CONVENTIONS.md` —— 那些文件一装就全局生效。要它们加 `--client`（`copilot` / `claude` / `cursor` / `agents-md` / `gemini-md` / `windsurf` / `aider` / `all`）。
 - 标记块模式（`CLAUDE.md` / `AGENTS.md` / `GEMINI.md` / `CONVENTIONS.md`）**只追加一段**，你原来的内容一字不动；卸载时按标记摘掉。
 - 外来同名文件**默认不动**，会列出来告诉你是哪个；`--force` 才覆盖，且先备份成 `<文件名>.<时间戳>.bak`。
 
@@ -74,7 +74,7 @@ skill 的格式是通用的（`<根>/<名字>/SKILL.md` + description），同�
 
 - **第一个放全量包体，其余各家只放一个指向它的 `SKILL.md`**（几百字节，description 一字不差）—— 四份拷贝会四份走神。
 - 包体只有一个，安装记录（`.manifest.json`）跟着包体走；`doctor` 会逐家报「包体 / 指针 / 未装」。
-- agent 只在 `--for` 里含 `copilot` 时一起装；其他客户端靠 skill 自己（`SKILL.md` 里 `disable-model-invocation: true`，不被自动注入）。
+- agent 只在 `--for` 里含 `copilot` 时一起装；其他客户端靠 skill 自己（`SKILL.md` 的 description 参与自动路由）。
 - 卸载时三家根一起收：指针、包体、本包建的空目录，一个不留。
 
 各客户端怎么调用、MCP 配在哪：
@@ -146,7 +146,7 @@ sequenceDiagram
   participant M as abap-atlas MCP
   participant SAP as SAP ADT
 
-  U->>C: 选 abap-atlas agent 或输入 /abap-atlas
+  U->>C: skill 自动命中，或选 abap-atlas agent / 输入 /abap-atlas
   C->>A: 加载 agent 指令
   A->>S: SKILL.md → 块地图 → 命中任务卡
   A->>S: 按卡片 §7 读必读知识册
@@ -167,7 +167,8 @@ sequenceDiagram
 ```mermaid
 flowchart TD
   U["用户消息"] --> T{"触发入口"}
-  T -->|"选中 abap-atlas agent"| E["加载入口指令 / SKILL.md"]
+  T -->|"skill 按 description 自动命中"| E["加载入口指令 / SKILL.md"]
+  T -->|"选中 abap-atlas agent"| E
   T -->|"手动输入 /abap-atlas"| E
   T -.->|"可选：--client 安装的全局指令文件"| E
   T -->|"都没有"| N["普通会话：不加载本包<br/>直接调用 MCP 工具不受任务卡 / 红线约束"]
@@ -204,10 +205,10 @@ flowchart TD
   V -.->|"§6 走不通"| FB["停 / 问 / 换路<br/>description 点名兄弟卡时转卡"]
 ```
 
-- `SKILL.md` 设了 `disable-model-invocation: true`：模型不会自动加载；只有选中 agent 或手动 `/abap-atlas` 才进入。
-- `--client` 是可选全局入口：`copilot` / `claude` / `cursor` / `agents-md` / `gemini-md` / `windsurf` / `aider` 会写各家的全局指令文件，内容与入口同源，装了就在每个会话生效，绕过 `disable-model-invocation`；默认安装不写这些文件。
+- `SKILL.md` 的 description 参与自动路由：模型按它命中本包；选中 agent 或手动 `/abap-atlas` 也能进入。
+- `--client` 是可选全局入口：`copilot` / `claude` / `cursor` / `agents-md` / `gemini-md` / `windsurf` / `aider` 会写各家的全局指令文件，内容与入口同源，装了就在每个会话生效，不依赖自动命中；默认安装不写这些文件。
 - 块地图只给候选卡，真正命中靠每张卡的 `description`；`fs-intake` 与 `abap-tech-design` 从入口直连，`cards/index.json` 是生成物，不参与路由。
-- 没选 agent、没输命令、也没装 `--client` 全局入口的对话不加载本包；普通会话里直接调 MCP 工具不受任务卡与红线约束。
+- 没命中本包、也没装 `--client` 全局入口的对话不加载本包；普通会话里直接调 MCP 工具不受任务卡与红线约束。
 - 只有在 skill 流程里才会按任务卡调用 `adt_*` 工具；会话里没有 MCP 时走无 MCP 分支。
 
 ## 七、卸载
@@ -221,8 +222,8 @@ abap-atlas-skill uninstall --apply
 
 ## 八、各客户端能得到什么
 
-默认只有一个入口：**agent**（工作区 `.github/agents/abap-atlas.agent.md`，用户级 VS Code 的 `User/prompts/abap-atlas.agent.md`）。
-选中它之后，它按包里的块地图与卡片走。要额外的全局入口就加 `--client`：
+默认入口是 **skill 的 description**（模型自动命中）与 **agent**（工作区 `.github/agents/abap-atlas.agent.md`，用户级 VS Code 的 `User/prompts/abap-atlas.agent.md`）。
+选中 agent 之后，它按包里的块地图与卡片走。要额外的全局入口就加 `--client`：
 
 | `--client` | 入口 |
 |---|---|

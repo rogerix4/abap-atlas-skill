@@ -4,6 +4,32 @@ Notable changes to this package, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] - 2026-12-21
+
+### Changed
+
+- The skill is now invocable by the model, not only by hand: `SKILL.md` no longer sets
+  `disable-model-invocation`, and the shim the CLI writes no longer carries it either. The
+  description of `SKILL.md` and of `agents/abap-atlas.agent.md` is bilingual, so a model finds the
+  pack from an English or a Chinese request; `docs/DESIGN.md` and `docs/USAGE.md` follow.
+- `knowledge/route/atlas.md` states two rules for calling the server: a call refused for its
+  arguments is retried once with what the refusal's next step names, and a family tool is read with
+  `adt_help tool=<name>` once instead of one action after another.
+- Licence moved to the PolyForm Noncommercial License 1.0.0 (`LICENSE`, `package.json`, README
+  section 13); the package keywords now cover DDIC, SAP ADT, ABAP Cloud, SAP BTP, skills and
+  AI agents.
+- Transport booking is stated as one rule across `knowledge/intake/dev-process.md` §六,
+  `knowledge/deliver/deliver.md` §二, `knowledge/route/modes.md`, `knowledge/verify/quality-gates.md`,
+  `knowledge/build/file.md`, `knowledge/verify/atlas-evidence.md`, `contracts/00-nonnegotiables.md`
+  §4 and the `abap-object-edit` / `abap-object-build` / `abap-deliver` cards: objects are recorded
+  only in a child task; a request/task number is usable only when it is unreleased and the caller's
+  own, and then the caller's open task under it is used as it stands (one is created under the
+  request when there is none); `adt_transport action=preflight` is the entry point and its
+  `transport` block checks a named number. An object booked in no open request is not attached to an
+  existing request — the user is asked whether to create a new request, because each change
+  requirement gets its own.
+- `cards/index.json` regenerated for the card wording changes.
+
 ## [1.0.3] - 2026-12-19
 
 ### Changed

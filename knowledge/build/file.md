@@ -14,7 +14,7 @@
 | **外部主机（FTP）** | FTP 函数组 | 主机账号 + 网络可达 |
 | **SAP 文档库（DMS）** | `BAPI_DOCUMENT_CHECKIN2` | DMS 业务对象权限 |
 
-- **模板 / 二进制资源的存取**：SMW0 的 MIME 对象（`RELID = 'MI'`）在系统里对应 `WWWPARAMS` + `WWWDATA`；经 MCP 维护时读用 `adt_smw0`（`action=info` / `action=download`），建改用 `adt_smw0_write`（`action=upload`），删用 `adt_smw0_delete`（`action=delete`），参数与取值问 `adt_help`。可传输包的写入/删除要带传输请求；可传输对象的 `TADIR` / `E071` 在请求释放前仍保留，按工具答复核对。
+- **模板 / 二进制资源的存取**：SMW0 的 MIME 对象（`RELID = 'MI'`）在系统里对应 `WWWPARAMS` + `WWWDATA`；经 MCP 维护时读用 `adt_smw0`（`action=info` / `action=download`），建改用 `adt_smw0_write`（`action=upload`），删用 `adt_smw0_delete`（`action=delete`），参数与取值问 `adt_help`。可传输包的写入/删除要带**子任务 task 号**（对象只记在 task，父请求层禁止放对象，传请求号时工具按回包解析/拒绝）；可传输对象的 `TADIR` / `E071` 在请求释放前仍保留，按工具回包核对。
 
 ⚠️ **后台作业里不能读写前端**（`sy-batch = 'X'` 时没有 SAP GUI）⇒ 后台一律走服务端文件或 spool。
 

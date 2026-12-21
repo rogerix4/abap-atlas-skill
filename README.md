@@ -8,7 +8,10 @@
 
 [![version](https://img.shields.io/github/package-json/v/rogerix4/abap-atlas-skill?style=flat-square)](package.json)
 [![check](https://github.com/rogerix4/abap-atlas-skill/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rogerix4/abap-atlas-skill/actions/workflows/ci.yml)
-![License](https://img.shields.io/badge/license-source--available-orange?style=flat-square)
+![Node](https://img.shields.io/badge/node-%3E%3D22-brightgreen?style=flat-square)
+![cards](https://img.shields.io/badge/cards-21-blue?style=flat-square)
+![knowledge](https://img.shields.io/badge/knowledge-55-blue?style=flat-square)
+![License](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-orange?style=flat-square)
 
 **[快速开始](#2-快速开始) · [一次对话](#4-一次对话怎么配合) · [命中与路由](#5-命中与路由) · [多 AI 客户端](#7-多-ai-客户端) · [文档](#11-文档) · [许可](#13-许可)**
 
@@ -21,8 +24,8 @@
 > 客户端需要更强约束时按自己的 hook 机制加；没有 MCP 的客户端只少机器拦截这一层，红线、命名流程与任务卡仍在本包。
 
 > [!NOTE]
-> **入口只有 agent 或 `/abap-atlas`；默认不写全局指令文件。**
-> 安装后选中 `abap-atlas` agent 或手动输入 `/abap-atlas` 才加载本包；需要各家的全局指令文件时显式加 `--client`。
+> **模型按 `SKILL.md` 的 description 自动命中，也可以选 agent 或输入 `/abap-atlas`；默认不写全局指令文件。**
+> 安装后 skill 的 description 参与自动路由，选中 `abap-atlas` agent 或输入 `/abap-atlas` 也能进入；需要各家的全局指令文件时显式加 `--client`。
 
 ## 1. 它解决什么问题
 
@@ -90,7 +93,7 @@ abap-atlas-skill uninstall --apply                   # 只删哈希对得上的�
 ## 3. 装完得到什么
 
 ```text
-<仓库>/.github/agents/abap-atlas.agent.md   ← 唯一的默认入口：选中它才会用本包
+<仓库>/.github/agents/abap-atlas.agent.md   ← 角色入口：选中它进入本包
 <仓库>/.github/skills/abap-atlas/          ← 唯一的 skill 目录，包体全在里面
   SKILL.md                              入口：路由到块地图与卡片
   cards/<名>/SKILL.md                   21 张任务卡
@@ -111,7 +114,7 @@ sequenceDiagram
   participant M as abap-atlas MCP
   participant SAP as SAP ADT
 
-  U->>C: 选 abap-atlas agent 或输入 /abap-atlas
+  U->>C: skill 自动命中，或选 abap-atlas agent / 输入 /abap-atlas
   C->>A: 加载 agent 指令
   A->>S: SKILL.md → 块地图 → 命中任务卡
   A->>S: 按卡片 §7 读必读知识册
@@ -132,7 +135,8 @@ sequenceDiagram
 ```mermaid
 flowchart TD
   U["用户消息"] --> T{"触发入口"}
-  T -->|"选中 abap-atlas agent"| E["加载入口指令 / SKILL.md"]
+  T -->|"skill 按 description 自动命中"| E["加载入口指令 / SKILL.md"]
+  T -->|"选中 abap-atlas agent"| E
   T -->|"手动输入 /abap-atlas"| E
   T -.->|"可选：--client 安装的全局指令文件"| E
   T -->|"都没有"| N["普通会话：不加载本包<br/>直接调用 MCP 工具不受任务卡 / 红线约束"]
@@ -169,10 +173,10 @@ flowchart TD
   V -.->|"§6 走不通"| FB["停 / 问 / 换路<br/>description 点名兄弟卡时转卡"]
 ```
 
-- `SKILL.md` 设了 `disable-model-invocation: true`：模型不会自动加载；只有选中 agent 或手动 `/abap-atlas` 才进入。
-- `--client` 是可选全局入口：`copilot` / `claude` / `cursor` / `agents-md` / `gemini-md` / `windsurf` / `aider` 会写各家的全局指令文件，内容与入口同源，装了就在每个会话生效，绕过 `disable-model-invocation`；默认安装不写这些文件。
+- `SKILL.md` 的 description 参与自动路由：模型按它命中本包；选中 agent 或手动 `/abap-atlas` 也能进入。
+- `--client` 是可选全局入口：`copilot` / `claude` / `cursor` / `agents-md` / `gemini-md` / `windsurf` / `aider` 会写各家的全局指令文件，内容与入口同源，装了就在每个会话生效，不依赖自动命中；默认安装不写这些文件。
 - 块地图只给候选卡，真正命中靠每张卡的 `description`；`fs-intake` 与 `abap-tech-design` 从入口直连，`cards/index.json` 是生成物，不参与路由。
-- 没选 agent、没输命令、也没装 `--client` 全局入口的对话不加载本包；普通会话里直接调 MCP 工具不受任务卡与红线约束。
+- 没命中本包、也没装 `--client` 全局入口的对话不加载本包；普通会话里直接调 MCP 工具不受任务卡与红线约束。
 - 只有在 skill 流程里才会按任务卡调用 `adt_*` 工具；会话里没有 MCP 时走无 MCP 分支。
 - 安装、调用时序、触发边界与各客户端的接法见 `docs/USAGE.md`；两仓的联动与契约检查见 `docs/DESIGN.md` §十一。
 
@@ -299,7 +303,7 @@ npm test    # lint / CLI / 生成物同步（index + 块地图路由）/ 结构 
 
 ## 13. 许可
 
-Apache License 2.0 附加 Non-Commercial 约定：允许使用、评估、教学、非商业研究与个人使用，也允许公司
-内部评估、开发与测试；出售、作为付费产品或服务分发，或在营利组织的内部业务运营中使用（超出评估、
-开发、测试本身），需要另行取得许可。因此本项目是 source-available，不是 OSI 认可的开源项目，托管
-平台会把它显示为自定义许可。全文见 [LICENSE](LICENSE)；商标与第三方声明见 [NOTICE](NOTICE)。
+PolyForm Noncommercial License 1.0.0：只允许非商业用途。个人使用、研究、教学、慈善机构、公共研究
+机构与政府机构属于允许用途；出售、作为付费产品或服务分发，或在营利组织的业务运营中使用，需要另行
+取得版权持有人的许可。因此本项目是 source-available，不是 OSI 认可的开源项目，托管平台会把它显示
+为非开源许可。全文（含 Required Notice 行）见 [LICENSE](LICENSE)；商标与第三方声明见 [NOTICE](NOTICE)。

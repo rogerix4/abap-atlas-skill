@@ -30,7 +30,7 @@
 5. **每步留证据**：证据口径见 `knowledge/verify/atlas-evidence.md`；未验项单列。
 6. **平台门禁先行**：按 `knowledge/intake/platform-gate.md` 判语言版本与 Clean Core 扩展层级。
 7. **质量门按项目要求**：ATC、ABAP Unit、where-used、授权、传输见 `knowledge/verify/quality-gates.md`。
-8. **破坏性操作先确认**：删除、批量改、跨系统写、释放请求，按 `contracts/00-nonnegotiables.md` §4；传输归属用对象 booking / `E071`+`E070` 确认，不自动新建第二个请求或静默写他人请求。
+8. **破坏性操作先确认**：删除、批量改、跨系统写、释放请求，按 `contracts/00-nonnegotiables.md` §4；传输归属按 `adt_transport action=preflight` 回包确认：对象只写子任务 task、父请求层禁止放对象；号能用只看未释放 + 当前开发者自己的（能用就有子 task 直接用、没有就新建）；对象没挂任何未释放请求就问用户要不要新建 TR（不随手挂已有请求）；不自动新建第二个请求或静默写他人请求。
 
 ## 四、常见切换点
 

@@ -44,7 +44,7 @@ knowledge/        55 册知识：core gotcha / reference / 案例库，按开发
 
 **平台门禁**（`knowledge/intake/platform-gate.md`）：写代码前先判系统/版本、ABAP 语言版本（Standard / ABAP for Cloud Development / ABAP for Key Users）、Clean Core 扩展层级与 released API；ABAP Cloud 下先改路线再选卡。
 
-**触发入口**：`disable-model-invocation: true` 是有意选择 —— 本包是宽能力开发流程，由选中 agent 或手动 `/abap-atlas` 触发；需要自动发现时用 `--client` 全局入口或 agent 选择。客户端专有 frontmatter 只放适配层，核心 skill 只用规范字段。
+**触发入口**：`SKILL.md` 的 description 参与客户端的自动路由，模型按描述命中本包；选中 `abap-atlas` agent 或手动 `/abap-atlas` 也能进入。`--client` 全局入口与 agent 是可选通道。客户端专有 frontmatter 只放适配层，核心 skill 只用规范字段。
 
 ## 三、卡片为什么是固定七节
 

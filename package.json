@@ -1,9 +1,9 @@
 {
   "name": "abap-atlas-skill",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "ABAP / CDS / RAP skill pack for AI agents, built to pair with the abap-atlas MCP server: task cards, red lines and knowledge sheets.",
   "type": "module",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "author": "rogerix4",
   "repository": {
     "type": "git",
@@ -54,10 +54,16 @@
     "sap",
     "cds",
     "rap",
+    "ddic",
     "fiori",
+    "sap-adt",
+    "abap-cloud",
+    "sap-btp",
     "abap-atlas",
     "mcp",
     "agent-skills",
+    "skills",
+    "ai-agents",
     "copilot",
     "claude-code",
     "codex"

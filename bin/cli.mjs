@@ -290,7 +290,6 @@ function shimText(primarySkillRoot) {
     "name: " + SKILL_NAME,
     "description: " + skillDescription(),
     "user-invocable: true",
-    "disable-model-invocation: true",
     "---",
     "",
     "# abap-atlas（指到本机包体）",
