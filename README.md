@@ -47,7 +47,7 @@ channel you have. The pack always owns judgement and process.
 - 本包不带钩子：判断、顺序、验收与入口纪律都在规则、卡片与知识册里
 - 工具用法与报错读法归 MCP：卡片里只写工具名与动作名，不抄参数、返回字段与错误码
 - 多家 AI 客户端：Copilot / Claude Code / Cursor / Codex / Gemini CLI / Windsurf / Aider
-- 一条命令装成一个 skill 目录 + 一个 agent；只有选中这个 agent 才会用上本包
+- 一条命令装成一个 skill 目录（默认 `.agents/skills/abap-atlas/`）；`--for copilot` 时另装一个 agent
 
 MCP 能读源码、建对象、激活、传请求，也能拒掉越权写包和未确认的删除。**但 MCP 不知道**：
 
@@ -69,9 +69,9 @@ flowchart TD
   F --> G{"装到哪"}
   G -->|"当前项目"| H["仓库根执 abap-atlas-skill install --apply"]
   G -->|"所有仓库"| I["执 abap-atlas-skill install --user --apply"]
-  G -->|"其他客户端"| J["加 --for claude / agents<br/>或 --client ..."]
-  H --> K["生成 .github/skills/abap-atlas/<br/>与 .github/agents/abap-atlas.agent.md"]
-  I --> L["生成 ~/.copilot/skills/abap-atlas/<br/>与 User/prompts/abap-atlas.agent.md"]
+  G -->|"其他客户端"| J["加 --for copilot / claude<br/>或 --client ..."]
+  H --> K["生成 .agents/skills/abap-atlas/"]
+  I --> L["生成 ~/.agents/skills/abap-atlas/"]
   K --> M["重载窗口或新开会话"]
   L --> M
   M --> N["选 abap-atlas agent<br/>或输入 /abap-atlas"]
@@ -82,8 +82,9 @@ flowchart TD
 ```powershell
 npm install -g abap-atlas-skill
 cd <你的仓库>
-abap-atlas-skill install --apply                     # 工作区，预演去掉 --apply
-abap-atlas-skill install --user --apply              # 用户级，装到 ~/.copilot/skills/abap-atlas（跨仓库）
+abap-atlas-skill install --apply                     # 工作区，装到 .agents/skills/abap-atlas（预演去掉 --apply）
+abap-atlas-skill install --user --apply              # 用户级，装到 ~/.agents/skills/abap-atlas（跨仓库）
+abap-atlas-skill install --for copilot,agents --apply         # 再加 VS Code 的 .github/skills 指针与 agent
 abap-atlas-skill install --for claude --apply        # 包体直接装到 Claude Code 的 skill 根
 abap-atlas-skill install --for copilot,claude,agents --apply   # 三家都看到（其余的只放指针）
 abap-atlas-skill doctor                              # 哪些根装了什么
@@ -93,15 +94,14 @@ abap-atlas-skill uninstall --apply                   # 只删哈希对得上的�
 ## 3. 装完得到什么
 
 ```text
-<仓库>/.github/agents/abap-atlas.agent.md   ← 角色入口：选中它进入本包
-<仓库>/.github/skills/abap-atlas/          ← 唯一的 skill 目录，包体全在里面
+<仓库>/.agents/skills/abap-atlas/          ← 唯一的 skill 目录，包体全在里面（默认根）
   SKILL.md                              入口：路由到块地图与卡片
   cards/<名>/SKILL.md                   21 张任务卡
   knowledge/ contracts/ templates/ config/ tools/
   VERSION  .manifest.json               安装记录（哈希表，卸载与 doctor 按它走）
 ```
 
-用户级把 skill 目录落到 `~/.copilot/skills/abap-atlas/`，agent 落到 VS Code 的 user prompts 目录。
+用户级把 skill 目录落到 `~/.agents/skills/abap-atlas/`。`--for` 里含 `copilot` 时另写一个 agent（工作区 `<仓库>/.github/agents/abap-atlas.agent.md`，用户级 VS Code 的 user prompts 目录）—— 选中它才会用本包。
 
 ## 4. 一次对话怎么配合
 
@@ -200,14 +200,14 @@ Contract: server `abap-atlas` · tool prefix `adt_` · compatible with `>=1.0.0 
 ## 7. 多 AI 客户端
 
 skill 的格式是通用的（`<根>/<名字>/SKILL.md` + 一份 description），所以同一份包能直接被每家客户端读到。
-`--for` 选**哪些根**（可多写，默认 `copilot`）：**第一个放全量包体，其余各家放一个指向它的 `SKILL.md`**
+`--for` 选**哪些根**（可多写，默认 `agents`）：**第一个放全量包体，其余各家放一个指向它的 `SKILL.md`**
 —— 一份包体多处引用，不会四份拷贝走神。
 
 | 客户端 | 工作区根 | 用户级根 |
 |---|---|---|
+| 通用 `.agents` 约定（默认） | `.agents/skills/` | `~/.agents/skills/` |
 | GitHub Copilot / VS Code | `.github/skills/` | `~/.copilot/skills/` |
 | Claude Code | `.claude/skills/` | `~/.claude/skills/`（或 `CLAUDE_CONFIG_DIR`） |
-| 通用 `.agents` 约定 | `.agents/skills/` | `~/.agents/skills/` |
 
 agent 只在 `--for` 里含 `copilot` 时一起装（选它才会用本包）；其他客户端用 skill 自己。
 

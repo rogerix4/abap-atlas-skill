@@ -16,12 +16,25 @@
 | ALV 导出 | `cl_salv_table` 自带导出 |
 | **纯数据导出（列头 + 明细，无格式要求）** | **制表符分隔 + `ENCODING UTF-8`**，Excel 双击直接打开 |
 | **服务端生成 XLSX**（可后台） | **`CL_XLSX_DOCUMENT`**（`CL_XLSX_*PART` 是它的组件类） |
-| **读用户上传的 `.xlsx`** | **`CL_FDT_XL_SPREADSHEET`**；或自己解析 XLSX 字节流 |
+| **读用户上传的 `.xlsx`** | **`CL_FDT_XL_SPREADSHEET`**（首选，见下面「读 Excel 的顺序」） |
 | 读老 `.xls` | `ALSM_EXCEL_TO_INTERNAL_TABLE` / `TEXT_CONVERT_XLS_TO_SAP`（边界见 §四） |
 | 把文件发给用户 | 前端下载 + 邮件 / 附件 |
 | 打印 | SAPscript / SmartForm / Adobe Form —— **别拿 Excel 当打印引擎** |
 
 ⚠️ 老 FM **只认旧 `.xls`**；拿到 `.xlsx` ⇒ 直接用 `CL_FDT_XL_SPREADSHEET`（或自己解字节流），别拿老 FM 去撞。
+
+**读 Excel（导入）：按这个顺序挑，别自己造** —— 先 `adt_search` / `adt_object_bundle` 确认候选在不在这个系统里，查不到就是没有，不要硬写：
+
+1. **`CL_FDT_XL_SPREADSHEET`**（标准类，包 `SFDT_EXCEL_CORE`，`.xlsx` 首选）：纯 ABAP 解 OOXML，不起 Excel/WPS、不用剪贴板，也不受 §四 的 50 字符 / 9999 行限制。
+   - 链条：`gui_upload`（`filetype = 'BIN'`）→ `SCMS_BINARY_TO_XSTRING` → `CREATE OBJECT lo_xl EXPORTING document_name = lv_file xdocument = lv_xstring`
+   - 表名：`lo_xl->if_fdt_doc_spreadsheet~get_worksheet_names( IMPORTING worksheet_names = lt_names )`（`T_WORKSHEET_NAMES`，`STANDARD TABLE OF string`）
+   - 正文：`get_itab_from_worksheet( worksheet_name = … )` 返回 `REF TO DATA`，`ASSIGN` 后逐行 `LOOP`、`ASSIGN COMPONENT lv_col OF STRUCTURE` 取列
+   - 列名就是 Excel 列字母（`A`/`B`/`C`…），日期单元格已被转成 `YYYY-MM-DD`
+   - **只认 `.xlsx`**；用户传 `.xls` ⇒ 请另存为 `.xlsx`（或退到第 2 条）
+2. **`ALSM_EXCEL_TO_INTERNAL_TABLE`**：读旧 `.xls` 的标准 FM；硬边界见 §四（`ROW` 是 `NUMC4` ⇒ 9999 行上限；`VALUE` 是 `CHAR50` ⇒ 50 字符截断，长文本列会被砍）。
+3. **`ZALSM_EXCEL_TO_INTERNAL_TABLE`**（ALSM 的 9999 行优化版，各系统自建的 Z 版命名不一）：**先查有没有；有就用，没有就跳过，不要自己新建一个 Z 版**。
+4. **abap2xlsx**（`ZCL_EXCEL_READER_2007` 等，包 `ZABAP2XLSX`）：**前提是这套包已经装在系统里**（先查，名字存在不等于装全）；只有前三条都不成时才用它。
+5. **OLE**（`CREATE OBJECT lo_app 'Excel.Application'` 逐格 `Cells(行,列)` 读，写法与释放见 §五）：**前四条都不行才用，或者单元格格式本身很复杂**（要读字体 / 边框 / 底色 / 合并 / 批注 / 条件格式这些只有 OLE 才拿得到的东西）时用。代价是只能前台跑、起一个 Excel/WPS 进程、必须成对释放。
 
 **xlsx 不是一步就能写出来的**：`CL_XLSX_DOCUMENT` 只有部件树（`CREATE_DOCUMENT` → `ADD_WORKBOOKPART` → `ADD_WORKSHEETPART`），没有「填表 → 存文件」的方法；要走 `xco_cp_xlsx` 的写访问链：`xco_cp_xlsx=>document->empty( )->write_access( )->get_workbook( )->add_new_sheet( )`，内容用 `get_file_content( )` 取成 `XSTRING` 自己落盘。两边都是多层对象 —— 把「生成 xlsx」当一个独立任务估工时，不当作报表的顺手一步。
 

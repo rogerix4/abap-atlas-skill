@@ -35,21 +35,23 @@ const check = (condition, message) => {
 };
 const exists = (...parts) => fs.existsSync(path.join(...parts));
 const text = (...parts) => readText(path.join(...parts));
-const skillOf = (root) => path.join(root, ".github", "skills", "abap-atlas");
+const skillOf = (root) => path.join(root, ".agents", "skills", "abap-atlas");
 const agentOf = (root) => path.join(root, ".github", "agents", "abap-atlas.agent.md");
 const sha = (value) => createHash("sha256").update(value, "utf8").digest("hex");
 
-/** 用户级沙箱：按平台把 VS Code 的 user prompts 根指进沙箱（Windows 走 APPDATA，Linux/其他走 XDG_CONFIG_HOME）。 */
+/** 用户级沙箱：把 home 与 VS Code 的 user prompts 根都指进沙箱（Windows 走 USERPROFILE / APPDATA，其他走 HOME / XDG_CONFIG_HOME）。 */
 function userBox(label) {
   const box = sandbox(label);
-  const home = path.join(box, "home", ".copilot");
+  const home = path.join(box, "home");
+  const copilot = path.join(box, "copilot");
   const promptsRoot = process.platform === "win32" ? path.join(box, "appdata") : path.join(box, "config");
   fs.mkdirSync(home, { recursive: true });
+  fs.mkdirSync(copilot, { recursive: true });
   fs.mkdirSync(path.join(promptsRoot, "Code", "User", "prompts"), { recursive: true });
-  const env = { COPILOT_HOME: home };
+  const env = { USERPROFILE: home, HOME: home, COPILOT_HOME: copilot };
   if (process.platform === "win32") env.APPDATA = promptsRoot;
   else env.XDG_CONFIG_HOME = promptsRoot;
-  return { box, home, appdata: promptsRoot, env };
+  return { box, home, copilot, appdata: promptsRoot, env };
 }
 
 const cases = [];
@@ -62,11 +64,12 @@ test("预演不落盘", () => {
   const run = cli(["install", "--target", ws]);
   check(run.code === 0, "预演退出码不是 0：" + run.out);
   check(/这是预演/.test(run.out), "预演没提示");
-  check(!exists(ws, ".github"), "预演写了文件");
+  check(!exists(ws, ".agents"), "预演写了文件");
+  check(!exists(ws, ".github"), "预演写了 .github");
   return null;
 });
 
-test("工作区只装一个 skill 目录 + 一个 agent", () => {
+test("工作区默认只装一个 .agents skill 目录，不写 agent", () => {
   const ws = sandbox("shape");
   const run = cli(["install", "--target", ws, "--apply"]);
   check(run.code === 0, "安装失败：" + run.out);
@@ -78,13 +81,27 @@ test("工作区只装一个 skill 目录 + 一个 agent", () => {
     .readdirSync(path.join(skill, "cards"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory()).length;
   check(cards === CARD_COUNT, `卡片数 ${cards} ≠ 包内 ${CARD_COUNT}`);
-  check(exists(agentOf(ws)), "缺 agent");
-  const top = fs.readdirSync(path.join(ws, ".github")).sort();
-  check(JSON.stringify(top) === JSON.stringify(["agents", "skills"]), ".github 下多写了东西：" + top.join(", "));
+  const top = fs.readdirSync(ws).sort();
+  check(JSON.stringify(top) === JSON.stringify([".agents"]), "工作区多写了东西：" + top.join(", "));
+  check(!exists(ws, ".github"), "默认不该写 .github（agent 只在 --for 含 copilot 时装）");
   for (const foreign of ["copilot-instructions.md", "CLAUDE.md", "AGENTS.md", "GEMINI.md"]) {
     check(!exists(ws, foreign), "默认写了全局入口 " + foreign);
   }
   check(!exists(ws, ".cursor"), "默认写了 .cursor");
+  return null;
+});
+
+test("--for copilot：包体在 .github/skills 并装 agent", () => {
+  const ws = sandbox("forcopilot");
+  const run = cli(["install", "--target", ws, "--apply", "--for", "copilot"]);
+  check(run.code === 0, "安装失败：" + run.out);
+  const skill = path.join(ws, ".github", "skills", "abap-atlas");
+  check(exists(skill, "SKILL.md"), "Copilot 的 skill 根里没有包体");
+  check(exists(skill, "cards"), "Copilot 的 skill 根里没有 cards");
+  check(exists(agentOf(ws)), "缺 agent");
+  const top = fs.readdirSync(path.join(ws, ".github")).sort();
+  check(JSON.stringify(top) === JSON.stringify(["agents", "skills"]), ".github 下多写了东西：" + top.join(", "));
+  check(!exists(ws, ".agents"), "--for copilot 时不该碰 .agents");
   return null;
 });
 
@@ -124,10 +141,10 @@ test("外来同名文件默认不动，--force 先备份再覆盖", () => {
   const ws = sandbox("foreign");
   fs.mkdirSync(path.dirname(agentOf(ws)), { recursive: true });
   fs.writeFileSync(agentOf(ws), "MY OWN AGENT\n", "utf8");
-  const run = cli(["install", "--target", ws, "--apply"]);
+  const run = cli(["install", "--target", ws, "--apply", "--for", "copilot"]);
   check(text(agentOf(ws)) === "MY OWN AGENT\n", "默认覆盖了外来文件");
   check(/外来同名文件/.test(run.out), "没提示外来同名文件");
-  const forced = cli(["install", "--target", ws, "--apply", "--force"]);
+  const forced = cli(["install", "--target", ws, "--apply", "--for", "copilot", "--force"]);
   check(forced.code === 0, "--force 失败：" + forced.out);
   check(text(agentOf(ws)) !== "MY OWN AGENT\n", "--force 没覆盖");
   const backups = fs.readdirSync(path.dirname(agentOf(ws))).filter((name) => name.endsWith(".bak"));
@@ -174,7 +191,7 @@ test("工作区卸载后不留空壳", () => {
   cli(["install", "--target", ws, "--apply"]);
   const run = cli(["uninstall", "--target", ws, "--apply"]);
   check(run.code === 0, "卸载失败：" + run.out);
-  check(!exists(ws, ".github"), "卸载后 .github 还在");
+  check(!exists(ws, ".agents"), "卸载后 .agents 还在");
   check(fs.readdirSync(ws).length === 0, "卸载后还有东西");
   return null;
 });
@@ -233,26 +250,44 @@ test("--client windsurf,aider 写两份全局入口，卸载摘干净", () => {
 
 // ── 用户级 ────────────────────────────────────────────────────────────────
 
-test("用户级只装一个 skill 目录 + 一个 agent", () => {
-  const { home, appdata, env } = userBox("user");
+test("用户级默认只装一个 ~/.agents skill 目录，不写 agent", () => {
+  const { home, copilot, appdata, env } = userBox("user");
   const run = cli(["install", "--user", "--apply"], { env });
   check(run.code === 0, "用户级安装失败：" + run.out);
-  const skill = path.join(home, "skills", "abap-atlas");
+  const skill = path.join(home, ".agents", "skills", "abap-atlas");
   check(exists(skill, "SKILL.md"), "缺 SKILL.md");
   check(exists(skill, "cards"), "缺 cards");
-  check(exists(appdata, "Code", "User", "prompts", "abap-atlas.agent.md"), "缺 user prompts 的 agent");
+  check(!exists(copilot, "skills"), "默认不该往 ~/.copilot 写");
+  check(!exists(appdata, "Code", "User", "prompts", "abap-atlas.agent.md"), "默认不写 agent（要在 --for 里含 copilot）");
   const top = fs.readdirSync(home);
-  check(JSON.stringify(top) === JSON.stringify(["skills"]), "~/.copilot 下摊开了：" + top.join(", "));
+  check(JSON.stringify(top) === JSON.stringify([".agents"]), "家目录下摊开了：" + top.join(", "));
   for (const legacy of ["knowledge", "contracts", "instructions", "agents", "config"]) {
-    check(!exists(home, legacy), "用户级又摊了 " + legacy);
+    check(!exists(home, ".agents", legacy), "用户级又摊了 " + legacy);
   }
   const doctor = cli(["doctor", "--user"], { env });
   check(doctor.code === 0, "doctor --user 退出码不是 0：" + doctor.out);
   const removed = cli(["uninstall", "--user", "--apply"], { env });
   check(removed.code === 0, "用户级卸载失败：" + removed.out);
   check(!exists(skill), "卸载后 skill 目录还在");
+  check(fs.readdirSync(home).length === 0, "卸载后 home 里还有东西：" + fs.readdirSync(home).join(", "));
+  return null;
+});
+
+test("--user --for copilot：包体落到 ~/.copilot/skills 并装 agent", () => {
+  const { home, copilot, appdata, env } = userBox("usercopilot");
+  const run = cli(["install", "--user", "--apply", "--for", "copilot"], { env });
+  check(run.code === 0, "安装失败：" + run.out);
+  const skill = path.join(copilot, "skills", "abap-atlas");
+  check(exists(skill, "SKILL.md"), "~/.copilot/skills 下没有包体");
+  check(exists(skill, "cards"), "~/.copilot/skills 下没有 cards");
+  check(exists(appdata, "Code", "User", "prompts", "abap-atlas.agent.md"), "缺 user prompts 的 agent");
+  check(!exists(home, ".agents"), "--for copilot 时不该碰 ~/.agents");
+  const doctor = cli(["doctor", "--user"], { env });
+  check(doctor.code === 0, "doctor --user 退出码不是 0：" + doctor.out);
+  const removed = cli(["uninstall", "--user", "--apply"], { env });
+  check(removed.code === 0, "用户级卸载失败：" + removed.out);
+  check(!exists(skill), "卸载后 skill 目录还在");
   check(!exists(appdata, "Code", "User", "prompts", "abap-atlas.agent.md"), "卸载后 agent 还在");
-  check(fs.readdirSync(home).length === 0, "卸载后 home 里还有东西");
   return null;
 });
 
@@ -265,11 +300,11 @@ test("--user 不接受 --client", () => {
 });
 
 test("旧版摊开的用户级安装：哈希一致的清掉，改过的留着", () => {
-  const { home, env } = userBox("legacy");
-  const oldSheet = path.join(home, "knowledge", "old.md");
-  const oldCard = path.join(home, "skills", "abap-report", "SKILL.md");
-  const oldInstructions = path.join(home, "instructions", "abap-atlas.instructions.md");
-  const touched = path.join(home, "knowledge", "mine.md");
+  const { copilot, home, env } = userBox("legacy");
+  const oldSheet = path.join(copilot, "knowledge", "old.md");
+  const oldCard = path.join(copilot, "skills", "abap-report", "SKILL.md");
+  const oldInstructions = path.join(copilot, "instructions", "abap-atlas.instructions.md");
+  const touched = path.join(copilot, "knowledge", "mine.md");
   for (const file of [oldSheet, oldCard, oldInstructions, touched]) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, "旧版内容\n", "utf8");
@@ -285,9 +320,9 @@ test("旧版摊开的用户级安装：哈希一致的清掉，改过的留着",
       [touched]: sha("旧版里我改过的那份（哈希对不上）\n"),
     },
   };
-  fs.mkdirSync(path.join(home, ".abap-atlas-skill"), { recursive: true });
+  fs.mkdirSync(path.join(copilot, ".abap-atlas-skill"), { recursive: true });
   fs.writeFileSync(
-    path.join(home, ".abap-atlas-skill", "manifest.json"),
+    path.join(copilot, ".abap-atlas-skill", "manifest.json"),
     JSON.stringify(manifest, null, 2) + "\n",
     "utf8",
   );
@@ -296,9 +331,9 @@ test("旧版摊开的用户级安装：哈希一致的清掉，改过的留着",
   check(!exists(oldSheet), "旧知识册没清掉");
   check(!exists(oldCard), "旧卡片没清掉");
   check(!exists(oldInstructions), "旧入口没清掉");
-  check(!exists(home, ".abap-atlas-skill"), "旧安装记录没清掉");
+  check(!exists(copilot, ".abap-atlas-skill"), "旧安装记录没清掉");
   check(exists(touched), "改过的旧文件被删了");
-  check(exists(home, "skills", "abap-atlas", "SKILL.md"), "新 skill 目录没装上");
+  check(exists(home, ".agents", "skills", "abap-atlas", "SKILL.md"), "新 skill 目录没装上");
   return null;
 });
 

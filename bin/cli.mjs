@@ -5,15 +5,15 @@
 // 装出来只有两样东西：
 //
 //   1) 一个 skill 目录 —— 包体全在里面，按下面的方式细分：
-//        工作区  <target>/.github/skills/abap-atlas/
-//        用户级  ~/.copilot/skills/abap-atlas/   （COPILOT_HOME 优先）
+//        工作区  <target>/.agents/skills/abap-atlas/
+//        用户级  ~/.agents/skills/abap-atlas/
 //          SKILL.md              唯一入口：路由到块地图与卡片
 //          cards/<名>/SKILL.md   任务卡
 //          knowledge/ contracts/ templates/ config/ tools/
 //          VERSION               包版本
 //          .manifest.json        安装记录（哈希表，卸载与自检按它走）
 //
-//   2) 一个 agent 文件 —— 只有选中它，本包才会进会话：
+//   2) 一个 agent 文件（--for 含 copilot 时才装）—— 只有选中它，本包才会进会话：
 //        工作区  <target>/.github/agents/abap-atlas.agent.md
 //        用户级  VS Code 的 User/prompts/abap-atlas.agent.md
 //
@@ -135,7 +135,7 @@ function parseArgs(argv) {
   opts.homes = opts.homes.map((s) => s.trim()).filter(Boolean);
   if (opts.clients.includes("all")) opts.clients = Object.keys(CLIENTS);
   if (opts.homes.includes("all")) opts.homes = Object.keys(SKILL_HOMES);
-  if (opts.homes.length === 0) opts.homes = ["copilot"];
+  if (opts.homes.length === 0) opts.homes = ["agents"];
   for (const home of opts.homes) {
     if (!SKILL_HOMES[home]) fail("未知 skill 根：" + home + "（可选：" + Object.keys(SKILL_HOMES).join(" / ") + " / all）");
   }
@@ -156,9 +156,9 @@ function userSkillDir(home) {
   return SKILL_HOMES[home].user();
 }
 
-/** 工作区的 skill 根：`<target>/.github/skills/abap-atlas`（默认那一家）。 */
+/** 工作区的 skill 根：`<target>/.agents/skills/abap-atlas`（默认那一家）。 */
 function workspaceSkillRoot(root) {
-  return path.join(workspaceSkillDir(root, "copilot"), SKILL_NAME);
+  return path.join(workspaceSkillDir(root, "agents"), SKILL_NAME);
 }
 
 /** 工作区的 agent：`<target>/.github/agents/abap-atlas.agent.md`。 */
@@ -750,7 +750,11 @@ function installUser(opts) {
 
   out("");
   bullet("已写入 " + (plan.copy.length + plan.overwrite.length) + " 处。安装记录：" + displayHome(manifestFile(skillRoot)));
-  bullet("下一步：在 VS Code 的 agent 列表里选 " + AGENT_NAME + "；doctor --user 看安装记录与入口。");
+  bullet(
+    withAgent
+      ? "下一步：在 VS Code 的 agent 列表里选 " + AGENT_NAME + "；doctor --user 看安装记录与入口。"
+      : "下一步：新开会话，模型按 SKILL.md 的 description 自动命中本包；doctor --user 看安装记录与入口。",
+  );
 }
 
 // ── uninstall ─────────────────────────────────────────────────────────────
@@ -955,7 +959,13 @@ function doctorUser() {
   check(rows, fs.existsSync(path.join(skillRoot, "SKILL.md")), "skill 入口", displayHome(path.join(skillRoot, "SKILL.md")));
 
   const agent = Object.keys(manifest.outside || {}).find((abs) => abs.endsWith(AGENT_NAME + ".agent.md"));
-  check(rows, Boolean(agent) && fs.existsSync(agent), "agent", agent && fs.existsSync(agent) ? displayHome(agent) : "缺失 —— 重跑 install --user --apply");
+  check(
+    rows,
+    Boolean(agent) && fs.existsSync(agent),
+    "agent",
+    agent && fs.existsSync(agent) ? displayHome(agent) : "未装（--for 里没有 copilot 时不装 agent）",
+    { warnOnly: true },
+  );
   const collision = sapAgentCollision(AGENT_NAME);
   if (agent && fs.existsSync(agent) && collision) {
     check(
@@ -1058,10 +1068,10 @@ function help() {
   out("  abap-atlas-skill doctor [--target 目录] [--user]");
   out("  abap-atlas-skill list");
   out("");
-  out("--for：哪个 skill 根（可多写，默认 copilot）。第一个放全量包体，其余各家放一个指向它的 SKILL.md：");
-  out("  copilot  .github/skills/  ·  ~/.copilot/skills/");
-  out("  claude   .claude/skills/   ·  ~/.claude/skills/（或 CLAUDE_CONFIG_DIR）");
+  out("--for：哪个 skill 根（可多写，默认 agents）。第一个放全量包体，其余各家放一个指向它的 SKILL.md：");
   out("  agents   .agents/skills/   ·  ~/.agents/skills/");
+  out("  copilot  .github/skills/  ·  ~/.copilot/skills/（含 agent）");
+  out("  claude   .claude/skills/   ·  ~/.claude/skills/（或 CLAUDE_CONFIG_DIR）");
   out("--client：额外写一份全局指令文件（默认不写，因为一装就进每一个会话）：");
   out("  " + Object.keys(CLIENTS).join(" / ") + " / all");
   out("");

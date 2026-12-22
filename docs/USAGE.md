@@ -14,9 +14,9 @@ flowchart TD
   F --> G{"装到哪"}
   G -->|"当前项目"| H["仓库根执 abap-atlas-skill install --apply"]
   G -->|"所有仓库"| I["执 abap-atlas-skill install --user --apply"]
-  G -->|"其他客户端"| J["加 --for claude / agents<br/>或 --client ..."]
-  H --> K["生成 .github/skills/abap-atlas/<br/>与 .github/agents/abap-atlas.agent.md"]
-  I --> L["生成 ~/.copilot/skills/abap-atlas/<br/>与 User/prompts/abap-atlas.agent.md"]
+  G -->|"其他客户端"| J["加 --for copilot / claude<br/>或 --client ..."]
+  H --> K["生成 .agents/skills/abap-atlas/"]
+  I --> L["生成 ~/.agents/skills/abap-atlas/"]
   K --> M["重载窗口或新开会话"]
   L --> M
   M --> N["选 abap-atlas agent<br/>或输入 /abap-atlas"]
@@ -38,7 +38,8 @@ npm install -g abap-atlas-skill     # 或 npx abap-atlas-skill
 ```powershell
 cd <你的仓库>
 abap-atlas-skill install                 # 预演：只说会写什么，不动文件
-abap-atlas-skill install --apply         # 落盘：一个 skill 目录 + 一个 agent
+abap-atlas-skill install --apply         # 落盘：装到 .agents/skills/abap-atlas
+abap-atlas-skill install --for copilot,agents --apply       # 再加 VS Code 的 agent 与 .github/skills 指针
 abap-atlas-skill install --for claude --apply              # 包体直接装到 Claude Code 的 skill 根
 abap-atlas-skill install --for copilot,claude,agents --apply   # 三家都看到
 abap-atlas-skill install --client claude,agents-md --apply   # 另加全局指令文件（默认不写）
@@ -48,29 +49,30 @@ abap-atlas-skill install --client claude,agents-md --apply   # 另加全局指�
 
 ```text
 <仓库>/
-  .github/
-    agents/abap-atlas.agent.md        ← 角色入口：选中它进入本包
-    skills/abap-atlas/                ← 唯一的 skill 目录，包体全在里面
+  .agents/
+    skills/abap-atlas/                ← 唯一的 skill 目录，包体全在里面（默认根）
       SKILL.md                        入口：路由到块地图与卡片
       cards/<名>/SKILL.md             21 张任务卡
       knowledge/  contracts/  templates/  config/  tools/
       VERSION  .manifest.json         安装记录（本包写了哪些文件 + 哈希）
 ```
 
-- **只有一个 skill 目录**：卡片、知识册、红线、模板、工具全在 `skills/abap-atlas/` 里面按名字细分，不会把七个目录铺到 `.github/` 下。
+`--for` 里含 `copilot` 时另写 `<仓库>/.github/agents/abap-atlas.agent.md`（角色入口：选中它进入本包）；若 `copilot` 不是第一家，`.github/skills/abap-atlas/SKILL.md` 只放一个指向主包体的指针。
+
+- **只有一个 skill 目录**：卡片、知识册、红线、模板、工具全在 `skills/abap-atlas/` 里面按名字细分，不会把七个目录铺到 `.agents/` 下。
 - **入口只走 skill 与 agent**：不动 `copilot-instructions.md`、`CLAUDE.md`、`AGENTS.md`、`.cursor/rules`、`.windsurf/rules`、`CONVENTIONS.md` —— 那些文件一装就全局生效。要它们加 `--client`（`copilot` / `claude` / `cursor` / `agents-md` / `gemini-md` / `windsurf` / `aider` / `all`）。
 - 标记块模式（`CLAUDE.md` / `AGENTS.md` / `GEMINI.md` / `CONVENTIONS.md`）**只追加一段**，你原来的内容一字不动；卸载时按标记摘掉。
 - 外来同名文件**默认不动**，会列出来告诉你是哪个；`--force` 才覆盖，且先备份成 `<文件名>.<时间戳>.bak`。
 
 ## 三、多条 AI 客户端（`--for`）
 
-skill 的格式是通用的（`<根>/<名字>/SKILL.md` + description），同一份包能直接被多家客户端读到。`--for` 选**哪些根**：
+skill 的格式是通用的（`<根>/<名字>/SKILL.md` + description），同一份包能直接被多家客户端读到。`--for` 选**哪些根**（可多写，默认 `agents`）：
 
 | `--for` | 工作区根 | 用户级根 |
 |---|---|---|
-| `copilot`（默认） | `.github/skills/` | `~/.copilot/skills/` |
+| `agents`（默认） | `.agents/skills/` | `~/.agents/skills/` |
+| `copilot` | `.github/skills/` | `~/.copilot/skills/` |
 | `claude` | `.claude/skills/` | `~/.claude/skills/`（或 `CLAUDE_CONFIG_DIR`） |
-| `agents` | `.agents/skills/` | `~/.agents/skills/` |
 
 - **第一个放全量包体，其余各家只放一个指向它的 `SKILL.md`**（几百字节，description 一字不差）—— 四份拷贝会四份走神。
 - 包体只有一个，安装记录（`.manifest.json`）跟着包体走；`doctor` 会逐家报「包体 / 指针 / 未装」。
@@ -81,9 +83,9 @@ skill 的格式是通用的（`<根>/<名字>/SKILL.md` + description），同�
 
 | 客户端 | skill 怎么装 | 入口 | MCP 配置 |
 |---|---|---|---|
-| VS Code Copilot | 默认 `install --apply` 或 `--user` | agent `abap-atlas` 或 `/abap-atlas` | `.vscode/mcp.json` 或用户级 MCP 配置，server 名 `abap-atlas` |
+| 通用 `.agents` 约定 | 默认 `install --apply` / `--user` → `.agents/skills/abap-atlas/` | 模型按 `SKILL.md` 的 description 自动命中，或手动调用该 skill | 客户端自己的 MCP 配置，server 名保持 `abap-atlas` |
+| VS Code Copilot | 同上（`.agents/skills/` 也能读到）；要 agent 加 `--for copilot,agents` | agent `abap-atlas` 或 `/abap-atlas` | `.vscode/mcp.json` 或用户级 MCP 配置，server 名 `abap-atlas` |
 | Claude Code | `--for claude` → `.claude/skills/abap-atlas/` | 手动调用该 skill | `claude mcp add abap-atlas ...` 或项目 MCP 配置 |
-| 通用 `.agents` 约定 | `--for agents` → `.agents/skills/abap-atlas/` | 手动调用该 skill | 客户端自己的 MCP 配置，server 名保持 `abap-atlas` |
 | 多家共用 | `--for copilot,claude,agents` | 只有 Copilot 生成 agent，其余放指针 | 同上 |
 
 ## 四、用户级安装（跨仓库）
@@ -95,10 +97,10 @@ abap-atlas-skill doctor --user
 abap-atlas-skill uninstall --user --apply
 ```
 
-`--user` 装用户级的 skill 根（默认 Copilot）：
+`--user` 装用户级的 skill 根（默认 `agents`）：
 
-- skill 目录：`~/.copilot/skills/abap-atlas/`（或 `COPILOT_HOME` 下的同一个相对路径）；`--for claude` 就是 `~/.claude/skills/abap-atlas/`
-- agent：VS Code 的 user prompts 目录（Windows 为 `%APPDATA%\Code\User\prompts\abap-atlas.agent.md`）；找不到该目录时才落到 `~/.copilot/agents/`
+- skill 目录：`~/.agents/skills/abap-atlas/`（Windows 即 `%USERPROFILE%\.agents\skills\abap-atlas\`）；`--for claude` 是 `~/.claude/skills/abap-atlas/`，`--for copilot` 是 `~/.copilot/skills/abap-atlas/`（或 `COPILOT_HOME` 下的同一个相对路径）
+- agent：只有 `--for` 里含 `copilot` 才装，落到 VS Code 的 user prompts 目录（Windows 为 `%APPDATA%\Code\User\prompts\abap-atlas.agent.md`）；找不到该目录时才落到 `~/.copilot/agents/`
 
 不写 `instructions/`、不写 prompt。旧的摊开式安装（七个目录 + `instructions/abap-atlas.instructions.md` + `abap-atlas.prompt.md`）在升级时按旧清单清掉：哈希对得上才删，你改过的留着并列出。
 不写任何钩子。外来同名文件默认不动；`--force` 先备份成 `<文件名>.<时间戳>.bak`。本包 agent 叫 `abap-atlas`。
@@ -106,9 +108,9 @@ abap-atlas-skill uninstall --user --apply
 ## 五、验一遍
 
 ```powershell
-node .github/skills/abap-atlas/tools/check.mjs   # 结构 / 死链 / 工具 id / 占位名 / 隐私
+node .agents/skills/abap-atlas/tools/check.mjs   # 结构 / 死链 / 工具 id / 占位名 / 隐私
 abap-atlas-skill doctor                          # 装没装全、安装记录、入口与包体被动过没有
-node .github/skills/abap-atlas/tools/config.mjs --print
+node .agents/skills/abap-atlas/tools/config.mjs --print
 ```
 
 `doctor` 的三种标记：
@@ -222,7 +224,7 @@ abap-atlas-skill uninstall --apply
 
 ## 八、各客户端能得到什么
 
-默认入口是 **skill 的 description**（模型自动命中）与 **agent**（工作区 `.github/agents/abap-atlas.agent.md`，用户级 VS Code 的 `User/prompts/abap-atlas.agent.md`）。
+默认入口是 **skill 的 description**（模型自动命中）；`--for` 含 `copilot` 时另写 **agent**（工作区 `.github/agents/abap-atlas.agent.md`，用户级 VS Code 的 `User/prompts/abap-atlas.agent.md`）。
 选中 agent 之后，它按包里的块地图与卡片走。要额外的全局入口就加 `--client`：
 
 | `--client` | 入口 |
@@ -237,7 +239,7 @@ abap-atlas-skill uninstall --apply
 
 ## 九、常见问题
 
-**装完代理没反应** —— agent 在不在？`doctor` 会列出 skill 目录与 agent 的绝对路径；再确认你在客户端里选了这个 agent（用户级装法要重启一次会话才能在列表里看到）。
+**装完代理没反应** —— 先 `list` / `doctor` 看装到了哪个根（skill 目录的绝对路径都在输出里）；VS Code 里再确认 agent 在不在（`--for` 含 `copilot` 才会生成）。
 
 **`doctor` 报「包体被改过」** —— 有人直接编辑了 `skills/abap-atlas/` 下的文件。要么还原，要么在你自己的分支上重跑 `install --force --apply` 并提交。
 

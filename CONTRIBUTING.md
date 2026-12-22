@@ -6,7 +6,7 @@
 
 ```powershell
 npm test        # lint 单测 + 包检查 + 私有层检查
-npm run index   # 改过卡片的 frontmatter 或正文长度后，刷新 cards/index.json
+npm run index   # 改过卡片的 frontmatter 后，刷新 cards/index.json
 ```
 
 `npm run check` 的门是硬要求，红了先修再提 PR。它查二十三项，其中这几类与内容强相关：

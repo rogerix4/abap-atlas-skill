@@ -2,7 +2,7 @@
 name: abap-atlas
 description: "SAP ABAP / CDS / RAP backend skill: read an FS, design, create or change ABAP objects, test, review, transport and deliver. Use for SAP ABAP, CDS, RAP, DDIC, ATC, ABAP Unit or transport work. ABAP / CDS / RAP 后端任务包：先判执行模式与平台门禁，按块地图与卡片 description 选任务卡，远端对象优先经 abap-atlas MCP。"
 user-invocable: true
-argument-hint: "任务、对象名或 FS 路径，例如「给 ZMMR100 加一列」「按这个 FS 出技术方案」"
+argument-hint: "任务、对象名或 FS 路径，例如「给这个程序加一列」「按这个 FS 出技术方案」"
 ---
 # ABAP 任务包入口
 

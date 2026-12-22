@@ -78,3 +78,31 @@ SELECT FORMNAME, FORMTYPE, DEVCLASS FROM STXFADM WHERE DEVCLASS LIKE 'Z%'   " �
 
 - ⚠️ 生成的 FM（`/1BCDWB/SF…`）**不是可读的 ADT 源码资源**：`adt_object_read` 读它没有意义，不要试。
 - ⚠️ **本包不产 PDF**：把表单渲染成 PDF 是运行期的事（`CONVERT_OTF`），不是仓库操作。要在 SAP 里真跑一次，就把结果当「运行证据」；本地文件不能证明表单已生效。
+
+## 九、显示项缺失（条码 / 二维码 / 图片）跨系统排查
+
+> 判据一句：**表单、样式、SE73 条码类型是三个独立配置源；缺哪一层补哪一层，不改表单。**
+
+**定位链**（上一步拿到的名字交给下一步；tcode 不是仓库对象，不拿去搜对象名）：
+
+1. tcode → 程序：`TSTC`（`TCODE` → `PGMNA`）；只有中文名时搜 `TSTCT` 的 `TTEXT`。用户给的映射先核对，不一致先回报再继续。
+2. 程序 → 表单：在程序源码里搜 `SSF_FUNCTION_MODULE_NAME` / `FORMNAME`。
+3. 表单 → 样式：表单 XML 里的 `STDSTYLE` / `STYLE_NAME`。
+4. 样式 → 条码类型：Smart Style 的**字符格式**（`SSFSTRINGS`）带 `TDBARCODE`；段落（`SSFPARAS`）不带。表单文本 `<TDLINE>` 里的 `<XX>`（如 `<T2>`）是字符格式名，`TDFORMAT` 是段落格式。
+5. 位置：文本节点 `OUTATTR` 的 `T_LINENR`（行）/ `T_CELLNR`（列）。
+
+**SE73 条码类型在两张跨 client 表**（`CONTFLAG = 'E'`，可传输）：`TFO05`（`TDBARCODE` · `TDTEXT` · `TDBCMINC` · `TDBCMAXC` · `TDBCSIZE` / `TDBCHEIGT` + 单位 · `TDBARCROT` · `TDBARCTYPE` · `TDBARCAUX`）与 `TFO06`（按设备类型的前后缀）。`TDBARCTYPE` 认条码族：`BRLC` = Code 128（一维），`BRLQ` = QR —— 用户说的「二维码」先看这一列再认定。
+
+**对比顺序（命中即停，先便宜后贵）**：
+
+| 比什么 | 看哪里 |
+|---|---|
+| 条码类型有无 | `TFO05` / `TFO06` 两边各一条 SELECT |
+| 表单抬头 | `STXFADM`：`LASTUSER` · `LASTDATE` · `DEVCLASS` · `MASTERLANG` |
+| 表单指纹 | `STXFCONT`：`SRTF2` 行数 + 末行 `CLUSTR` 长度（不读 XML 就判同不同） |
+| 样式 | `adt_smartform action=style_get` |
+| 原传输请求 | `E071K`（`OBJNAME = 'TFO05'` + `TABKEY`）；`E070` 的 `TARSYSTEM` 看目标系统 |
+
+表单 XML 只在指纹不同、或已定位到节点时才读：`adt_smartform action=xml_get` 分页要多次调用，先只取头一段读 `HEADER` 与样式名，再只取要的那段，不整份拼装。
+
+**处置**：SE73 里照源系统的行补建缺的条码类型，或把原传输请求带过来；补完重新激活生成表单（`adt_smartform action=function_module_get` 无 FM ⇒ 表单未生成，先激活生成）。表单与样式不动 —— 引用的名字没变。

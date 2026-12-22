@@ -52,6 +52,7 @@ block: abap
 | 打印出空页 | 接口结构没赋值 / 循环次数 0 | 先证明取数有行（`abap-verify-data`） |
 | `表单 <X> 不存在` | 名字或语言不对 | 用 `SSF_FUNCTION_MODULE_NAME` 并指定语言 |
 | 后台无输出 | 前台函数或设备不可用 | 走 spool，不直接开预览 |
+| 条码 / 二维码 / 图片打不出来 | SE73 条码类型（`TFO05`）缺项，或样式 `TDBARCODE` 指向的名字不存在 | SE73 补条码类型 / 带传输请求；补完重新激活生成表单（`knowledge/build/print.md` §九） |
 
 ## 7. 只读这几册
 
