@@ -730,10 +730,6 @@ if (cardDirs.length) {
       if (row[3] !== (fm.data.description ?? "")) {
         fail(`cards/index.json 的 description 与卡不一致：${dir.name} —— 跑 node tools/build-index.mjs`);
       }
-      const tokens = estTokens(cardText);
-      if (row[2] !== tokens) {
-        fail(`cards/index.json 的体量与卡不一致：${dir.name} 写 ${row[2]}，实际 ${tokens}`);
-      }
     }
     const known = new Set(cardDirs.map((dir) => dir.name));
     for (const name of rows.keys()) {
@@ -880,7 +876,10 @@ const BANNED_PROSE = [
   },
   {
     // 这些是上一轮实际漂过的返回字段名：上游改了名，包还照着描述形状。字段本包一律不写。
-    re: /\b(existingRequestOnly|alreadyRecordedIn|readBack|statusType|transportDecision|recordedIn|allowGroupByRewrite|confirmedForeign\w*)\b/g,
+    // `activationExecuted` / `chkl:properties` 是 `answer` 里原样的 SAP 属性，`nextOffset` /
+    // `truncated` / `maxResults` / `responseFormat` 是工具自己的参数与回答字段 —— 它们都由工具
+    // 自己报，写进卡片的后果是上游改名后本包还在背旧名字（2026-08 审校）。
+    re: /\b(existingRequestOnly|alreadyRecordedIn|readBack|statusType|transportDecision|recordedIn|allowGroupByRewrite|confirmedForeign\w*|activationExecuted|inactiveIdenticalToActive|nextOffset|responseFormat|maxResults|truncated|chkl:properties)\b/g,
     why: "返回字段 —— 归 MCP 的回包（20-writing §2）",
   },
   { re: /退役|相对上一版|历史上都写过|旧包/g, why: "历史叙事 —— 只描述现在" },

@@ -1,6 +1,6 @@
 {
   "name": "abap-atlas-skill",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "ABAP / CDS / RAP skill pack for AI agents, built to pair with the abap-atlas MCP server: task cards, red lines and knowledge sheets.",
   "type": "module",
   "license": "PolyForm-Noncommercial-1.0.0",

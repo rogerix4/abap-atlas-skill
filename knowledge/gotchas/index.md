@@ -11,6 +11,7 @@
 | `SUM` / 聚合看起来没有负号 | `knowledge/verify/query.md` | 判正负用 `WHERE 字段 < 0` 数行数 |
 | 不报错但少行 / 金额差一点 / 条件不生效 | `knowledge/verify/silent-flow.md` · `knowledge/verify/silent-itab.md` · `knowledge/verify/silent-value.md` | 先列可推翻假设，再按证据链取证 |
 | 删除后未激活清单仍有一行 | `knowledge/verify/atlas-evidence.md` | 删除判据用权威读 404/空与目录表；DDIC 删除残留不算 |
+| 激活回包成功但工具说激活没执行 / 激活了 active 还是旧内容 | `cards/abap-object-edit/SKILL.md` §6 · `knowledge/verify/atlas-evidence.md` | 激活没执行 ≠ 成功；工具自己会给两版比对（两版相同 ⇒ 这次写入没带来改动；两版不同 ⇒ 改动只在非激活版）；**先看回包里的 `recovered` / `recovery`**：`recovered: true` ⇒ 工具已用工作台那条路把正文激活，直接继续；`recovery.cleared: false` ⇒ 两条路都没清掉，读 `recovery.steps[0].answer`（工作台的 `sySubrc` 与 messages），再请用户在 SE38 新开的编辑器里按一次激活（旧编辑器会把旧版写回） |
 | 传输请求报对象已在别的请求 / 请求锁定 | `knowledge/intake/dev-process.md` | 认领已有请求；属主不是本轮用户先问；释放不可逆 |
 | 目标系统是 ABAP Cloud，却要写经典报表 / 屏幕 / 直接 SELECT | `knowledge/intake/platform-gate.md` | 先判语言版本与 Clean Core 层级；改走 CDS / RAP / 分析 / released API |
 | ATC / ABAP Unit 没跑、空结果、执行被禁 | `knowledge/verify/quality-gates.md` · `knowledge/verify/unit-test.md` | 认运行回包与结果；环境限制写未验，不写成通过 |
@@ -22,7 +23,10 @@
 | ALV 字段目录 / 布局 / 事件表写进 FORM | `knowledge/build/abap-core.md` | ALV 结构按全局边界处理；传出内表与对象引用硬性全局 |
 | 程序抬头 / 事件块 / 段落序不对 | `knowledge/build/skeleton.md` | 套模板；四个事件块保留；变更记录按规则 |
 | 增强点找不到 / 实施类没被调用 | `knowledge/build/enhancement.md` | 先用 where-used 与增强查询列挂点；再证明被调到 |
-| Excel / CSV / xlsx 读写接不上 | `knowledge/build/file-excel.md` · `knowledge/build/file.md` | 先判格式与运行环境（前台/后台）；按对应库能力选路线 |
+| Excel / CSV / xlsx 读写接不上 | `knowledge/build/file-excel.md` · `knowledge/build/file.md` | 先判格式与运行环境（前台/后台）；**读 Excel 按 `CL_FDT_XL_SPREADSHEET` → `ALSM_EXCEL_TO_INTERNAL_TABLE` → 系统里已有的 `ZALSM_EXCEL_TO_INTERNAL_TABLE` → 已装的 abap2xlsx → 都不行/格式很复杂才 OLE 这个顺序挑**（没有的别自己造） |
 | 标准 BAPI / RFC / 接口 | `knowledge/build/bapi-rfc.md` | 先查标准对象与 released 状态；回读签名 |
 | 表单 / 打印 / PDF 输出 | `knowledge/build/print.md` | 按表单类型选路线；渲染与取数分开取证 |
+| 同一张表单在 A 系统正常，B 系统条码 / 二维码 / 图不出 | `knowledge/build/print.md` §九 | 三源：SE73 条码类型（`TFO05` / `TFO06`，跨 client）· 样式字符格式 `TDBARCODE` · 表单抬头；先比配置表再读 XML |
+| tcode 查不到程序 / 同功能在另一系统的 tcode | `knowledge/route/atlas.md` §四 | tcode 不是仓库对象：`TSTC`（`PGMNA`）· `TSTCT`（按 `TTEXT` 搜）；用户给的映射先核对 |
+| 查表报 `Unknown column name` | `knowledge/route/atlas.md` §四 | 先读表结构（`DD03L` / 字段预览）再写 SELECT |
 | 权限 / DCL 不生效 | `knowledge/build/access-control.md` · `knowledge/verify/quality-gates.md` | 注解只声明意图；配 DCL 并用无权限用户验 |

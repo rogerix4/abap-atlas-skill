@@ -25,7 +25,8 @@ block: abap
 
 1. **判侧**：前台交互 → 前端文件对话框；后台 / 无人值守 → 应用服务器目录或 SMW0 模板。
 2. **选格式**：
-   - `.xlsx` / `.xls`：用 `CL_FDT_XL_SPREADSHEET` 或 `XCO_*` 系（先查系统里有没有这套类）。
+   - **读 Excel（导入）按这个顺序挑**：`CL_FDT_XL_SPREADSHEET`（`.xlsx` 首选）→ `ALSM_EXCEL_TO_INTERNAL_TABLE`（旧 `.xls`）→ 系统里已有的 `ZALSM_EXCEL_TO_INTERNAL_TABLE`（没有就跳过，别自己建）→ 系统里已装好的 abap2xlsx（`ZCL_EXCEL_READER_2007`）→ **都不行、或单元格格式很复杂才用 OLE**；**先用 `adt_search` 确认在不在**，明细在 `knowledge/build/file-excel.md` §二。
+   - 生成 `.xlsx`：`CL_XLSX_DOCUMENT` / `xco_cp_xlsx` 写访问链（先查系统里有没有这套类）。
    - `.csv`：自己拼分隔符 + 引号转义；注意 `;` 与 `,` 与本地化小数点。
 3. **模板场景**：模板放 SMW0（与调用程序同名，多份加 `a`–`z`），运行时不改模 板文件本身；系统里模板的读取、上传与删除走 `adt_smw0` / `adt_smw0_write` / `adt_smw0_delete`（参数先问 `adt_help`），可传输包要带传输请求。
 4. **落盘路径**：应用服务器用 `PARAMETER` 或自定义表配；本机路径运行时取（`file_save_dialog` 的 `fullpath`），**不写字面量**。

@@ -6,7 +6,7 @@
     "tokens",
     "description"
   ],
-  "total": 31896,
+  "total": 32465,
   "byBlock": {
     "abap": 16,
     "cds": 1,
@@ -41,13 +41,13 @@
     [
       "abap-file-io",
       "abap",
-      961,
+      1079,
       "文件与 Excel / CSV 的读写 —— 上传下载、把查询结果导出、按模板生成 Excel、读用户传的模板、后台作业里的文件限制。用户说「导出到 Excel」「导入这个表」「生成个 csv」「读我上传的文件」时用。从零建一张报表走 abap-report。"
     ],
     [
       "abap-form-output",
       "abap",
-      875,
+      945,
       "打印 / 渲染表单 —— SmartForm / SAPscript / Adobe form 输出到 PDF 或 spool。用户说「打印这个单据」「生成 PDF」「套表单输出」「做个打印程序」时用。含渲染取数与报错分诊。导出 Excel / CSV 用 abap-file-io；屏幕上的列表用 abap-report。"
     ],
     [
@@ -59,7 +59,7 @@
     [
       "abap-migrate-object",
       "abap",
-      2026,
+      2025,
       "把一个对象搬到另一套系统，或照老程序复刻一套新的（复制程序改名 / 跨系统迁移 / 老程序重建）。用户说「照这个再做一个」「从别的系统搬过来」「把这套逻辑复制过来」时用。含依赖顺序与差异核对。从零建新对象用 abap-object-build；只改现有对象用 abap-object-edit。"
     ],
     [
@@ -71,7 +71,7 @@
     [
       "abap-object-edit",
       "abap",
-      2226,
+      2608,
       "改一个已存在的 ABAP 对象（程序 / 类 / 接口 / 函数模块 / Include / 表结构等）。用户说「老程序加个字段」「改个逻辑」「修个 bug」「这段代码改一下」「加个校验」时用。改的是存量：先读再改、只动该动的行；从零建对象用 abap-object-build。"
     ],
     [
