@@ -5,7 +5,7 @@
 
 ## 卡清单
 
-> 下表由 `node tools/build-routes.mjs` 从卡片 `description` 生成；命中依据是完整触发描述，不是短标签。
+> 下表由 `node tools/build-routes.mjs` 从卡片 `description` 生成（路由依据是完整触发描述）。
 
 <!-- routes:begin -->
 | 卡 | 触发（卡片 description，路由依据） |
@@ -34,12 +34,12 @@
 
 1. **先判模式**：只读/设计走 `knowledge/route/modes.md`；变更/交付先判平台门（`knowledge/intake/platform-gate.md`）并落地系统/请求/对象。
 2. **读现状 / 查重**：改存量先读活跃版；建新先查重与命名确认。
-3. **写 → 检查 → 激活 → 回读**：四步按序（卡里工具名只作指向）。
+3. **写 → 检查 → 激活 → 回读**：四步按序，卡里工具名只作指向。
 4. **质量门与交付**：质量门见 `knowledge/verify/quality-gates.md`；收尾按 `abap-deliver` 与 `knowledge/verify/atlas-evidence.md`。
 
 ## 跨卡通用
 
-执行模式 → `knowledge/route/modes.md`；平台门禁 → `knowledge/intake/platform-gate.md`；质量门 → `knowledge/verify/quality-gates.md`；工具怎么调 → 工具自己的说明；被拒之后 → `knowledge/route/atlas.md`；证据分级 → `knowledge/verify/atlas-evidence.md`；一条 ADT 通道都没有 → `knowledge/route/no-mcp.md`。
+模式 → `knowledge/route/modes.md` · 平台门禁 → `knowledge/intake/platform-gate.md` · 质量门 → `knowledge/verify/quality-gates.md` · 证据 → `knowledge/verify/atlas-evidence.md` · 症状 → `knowledge/gotchas/index.md` · 被拒 → `knowledge/route/atlas.md` · 无通道 → `knowledge/route/no-mcp.md` · 工具怎么调 → 工具自己的说明（`adt_help`）。
 
 具体册子只在各卡的 §7 里列，这里不重复。
 

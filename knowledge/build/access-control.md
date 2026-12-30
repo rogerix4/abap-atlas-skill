@@ -106,5 +106,5 @@ define role Z_OWN_DATA_DCL {
 ## 七、建视图前自查
 
 - 前缀与分层 → `config/defaults.json` 的 `naming.patterns` + `cds-modeling.md` §一。
-- 撞名检查 → `contracts/00-nonnegotiables.md` §8（CDS 查 `TADIR`）。
+- 撞名检查 → `contracts/00-nonnegotiables.md` §4（建前查重，CDS 查 `TADIR`）与 `contracts/10-naming.md` §3。
 - 授权注解必须写，选值按 §二。

@@ -34,7 +34,8 @@ TYPES: BEGIN OF ty_out,
 * DATA 申明全局变量/declares a variable of any data type
 * Declaration type：var, ref, struc, comp, itab, and range_tab
 *&---------------------------------------------------------------------*
-DATA: gt_out TYPE STANDARD TABLE OF ty_out WITH EMPTY KEY.
+DATA: gt_out TYPE TABLE OF ty_out WITH EMPTY KEY,
+      lo_alv TYPE REF TO cl_salv_table.   " SALV 引用放程序全局声明区
 
 *&---------------------------------------------------------------------*
 * DEFINE 定义全局宏/Define global macro
@@ -69,15 +70,15 @@ AT SELECTION-SCREEN OUTPUT.         " PBO事件：屏幕输出前处理逻辑
 * PROGRAM EXECUTION EVENTS/ 程序执行事件
 *======================================================================*
 START-OF-SELECTION.                                           " 数据处理
-  PERFORM get_data.
-  PERFORM display_data.
+  PERFORM frm_select_data.
 
 END-OF-SELECTION.                                             " 数据执行
+  PERFORM frm_output_data.
 
 *&=====================================================================*
 * DEFINE SUBROUTINE/定义子程序
 *======================================================================*
-FORM get_data.
+FORM frm_select_data.
   " 取数：显式列名；WHERE 从索引前缀写起；多表用 JOIN 或先取主表再 FOR ALL ENTRIES
   " SELECT bukrs, gjahr, poper
   "   FROM <表名>
@@ -88,18 +89,22 @@ FORM get_data.
   RETURN.
 ENDFORM.
 
-FORM display_data.
-  DATA: lo_alv  TYPE REF TO cl_salv_table,
-        lo_ex   TYPE REF TO cx_root,
+FORM frm_output_data.
+  DATA: lo_ex   TYPE REF TO cx_root,
         lv_text TYPE string.
   IF gt_out IS INITIAL.
-    MESSAGE 'No data selected' TYPE 'S'.
+    MESSAGE 'No data selected' TYPE 'S'.   " 正式代码改成消息类 / 文本元素
     RETURN.
   ENDIF.
   TRY.
       cl_salv_table=>factory(
         IMPORTING r_salv_table = lo_alv
         CHANGING  t_table      = gt_out ).
+      lo_alv->get_functions( )->set_all( abap_true ).
+      lo_alv->get_columns( )->set_optimize( abap_true ).
+      lo_alv->get_layout( )->set_key( VALUE #( report = sy-repid ) ).   " 布局保存三句都在 display 之前
+      lo_alv->get_layout( )->set_save_restriction( if_salv_c_layout=>restrict_none ).
+      lo_alv->get_layout( )->set_default( abap_true ).
       lo_alv->display( ).
     CATCH cx_root INTO lo_ex.
       lv_text = lo_ex->get_text( ).

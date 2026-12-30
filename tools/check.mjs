@@ -2,7 +2,7 @@
 // 用法：node tools/check.mjs [--quiet] [--require-upstream]
 //   --require-upstream  契约检查：找不到或起不来上游 abap-atlas 直接算失败（contract.yml / 手工按版本核对用）
 //
-// 查二十三件事（规范见 contracts/）：
+// 格式（LF / BOM）与隐私扫描由维护流水线负责，不在本仓检查；本仓查二十四件事（规范见 contracts/）：
 //   1) 命名族：patterns / templates 键一致、正则可编译
 //   2) 引用：相对链接与 knowledge/… 路径都指向存在的文件
 //   3) 工具面：文档里出现的 adt_* 以前缀约束，上游在场时拿它自己的 tools/list 核对工具名、动作名与参数名
@@ -10,22 +10,25 @@
 //   5) 示例标识符：代码块里不许 lt_x / ty_x 这类单字母占位
 //   6) 卡片结构：七节有序、§1 含不适用、§6 三列
 //   7) 孤儿册与册头：每册至少被卡片 / 块地图 / 另一册指向；前 12 行含「一句话」与「→」
-//   8) 隐私：按 tools/sensitive-rules.json 扫
+//   8) 运行产物不入库：evals/runs 与 evals/trigger-runs 不打进发布物
 //   9) 写法：模棱两可词、工具层事实、历史叙事、失败表列名、文档里的数量
 //  10) 评测题集：形状、断言引用、附件落盘
 //  11) 单册上限：知识册 ≤ 16 KB、任务卡 ≤ 9 KB
 //  12) 可达性：每张卡在入口表或一张块地图里，块地图不列不存在的卡
 //  13) 卡名交叉引用：「不适用 → 去哪张卡」里的卡名必须真有这张卡
-//  14) 入口路由：每个入口都带块地图 / 直连卡 / 通道册锚点与路径约定
+//  14) 入口路由：唯一入口 `SKILL.md` 带块地图 / 直连卡 / 通道册锚点与路径约定
 //  15) 块地图只做卡路由：册子清单只在卡片 §7，块地图只留三册跨卡通用
 //  16) 卡片 §7 预算：必读 ≤ 5 册，且分「必读 / 按需」
 //  17) 触发题集：每张卡 5 条该中 / 3 条不该中，shouldNot 指向真存在的卡
 //  18) 描述边界：每张卡的 description 要点名兄弟卡，易混时指明用哪张
-//  19) 入口块同一性：三个标记块入口内容一致，差异只该在文件名上
-//  20) 入口指针同一性：各客户端入口同一份指针文案（路由正文只在 SKILL.md）
+//  19) 单入口与卡片命名：SKILL.md 是唯一入口（无 entry/、agents/、客户端指令文件），
+//      frontmatter 只留 name/description，卡片文件一律 card.md
+//  20) 入口路径与发布清单：SKILL.md 不引用 cards/…/SKILL.md；package.json 的 files 带 orca、
+//      不带 agents/entry；单个开发 bot 的 orca 模板（orca/SOUL.md、orca/MEMORY.md）在位且模板带锚点
 //  21) 版本：VERSION 与 package.json 一致
 //  22) 契约关系图与 README 一致
 //  23) 块地图路由块：由卡片 description 生成，运行时路由依据与卡片一致
+//  24) 节号引用：`文件.md` §N 的节必须存在（中文节与数字节都认）
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
@@ -46,6 +49,7 @@ import {
   renderContractBlock,
   satisfiesRange,
 } from "./contract.mjs";
+import { ORCA_BOTS, MAIN_BOT_NAME } from "./orca-bots.mjs";
 
 const quiet = process.argv.includes("--quiet");
 const requireUpstream = process.argv.includes("--require-upstream");
@@ -110,7 +114,7 @@ const cardDirEntries = fs.existsSync(cardsDir)
 // was added without rebuilding it.
 const cardDirs = skillIndex
   ? cardDirEntries.filter((entry) => indexedNames.has(entry.name))
-  : cardDirEntries.filter((entry) => fs.existsSync(path.join(cardsDir, entry.name, "SKILL.md")));
+  : cardDirEntries.filter((entry) => fs.existsSync(path.join(cardsDir, entry.name, "card.md")));
 if (skillIndex) {
   for (const entry of cardDirEntries) {
     if (!/^(abap|rap|cds|fs)-/.test(entry.name)) continue;
@@ -120,20 +124,20 @@ if (skillIndex) {
   }
 }
 const cardFiles = cardDirs
-  .map((dir) => path.join(cardsDir, dir.name, "SKILL.md"))
+  .map((dir) => path.join(cardsDir, dir.name, "card.md"))
   .filter((file) => fs.existsSync(file));
 const CARD_FILES = new Set(cardFiles);
-const SCAN_ROOTS = ["knowledge", "contracts", "entry", "agents", "docs"];
-const SCAN_EXT = [".md", ".mdc", ".block"];
+const SCAN_ROOTS = ["knowledge", "contracts", "docs", "orca"];
+const SCAN_EXT = [".md"];
 // 工具 / 动作 / 参数核对的作用域：读者会照着抄的包内文档，外加仓库根的说明文件。
-const TOOL_SCOPE = ["cards", "knowledge", "contracts", "entry", "agents", "docs"];
+const TOOL_SCOPE = ["cards", "knowledge", "contracts", "docs", "orca"];
 const inToolScope = (file) =>
   TOOL_SCOPE.some((dir) => file.startsWith(path.join(PACK, dir))) || path.dirname(file) === PACK;
 const docs = [
   ...walk(PACK, { skip: ["node_modules", ".git"] }).filter(
     (file) => SCAN_ROOTS.some((root) => file.startsWith(path.join(PACK, root))) && SCAN_EXT.some((ext) => file.endsWith(ext)),
   ),
-  ...["README.md", "CONTRIBUTING.md", "SECURITY.md", "SKILL.md"]
+  ...["README.md", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "SKILL.md"]
     .map((name) => path.join(PACK, name))
     .filter((file) => fs.existsSync(file)),
   ...cardFiles.filter((file) => SCAN_EXT.some((ext) => file.endsWith(ext))),
@@ -146,7 +150,7 @@ function expandRef(ref) {
   return brace[1].split(",").flatMap((part) => expandRef(ref.replace(brace[0], part)));
 }
 
-// 支持任意路径段里的 `*`（`cards/abap-<卡名>/SKILL.md` 这种），`*` 不跨路径段。
+// 支持任意路径段里的 `*`（`cards/abap-<卡名>/card.md` 这种），`*` 不跨路径段。
 function existsWithGlob(target) {
   if (!target.includes("*")) return fs.existsSync(target);
   if (typeof fs.globSync === "function") return fs.globSync(target).length > 0;
@@ -177,15 +181,14 @@ for (const file of docs) {
   // 反引号路径：只把「相对路径」与「已知根目录」当引用；其余是正文（提案路径、示例文件名）。
   for (const match of text.matchAll(/`([^`\n]*\/[^`\n]*\.md)`/g)) {
     const ref = match[1];
-    if (/^\.\.?\//.test(ref) || /^(knowledge|contracts|entry|agents|cards|docs|tools)\//.test(ref)) refs.push(ref);
+    if (/^\.\.?\//.test(ref) || /^(knowledge|contracts|orca|cards|docs|tools)\//.test(ref)) refs.push(ref);
   }
   for (const original of refs) {
     if (original.startsWith("abap-atlas/")) continue; // 上游仓库，不在本包
-    // entry/ 里的路径是「装好之后」的形状（包根 = .github/），检查时去掉前缀。
-    const ref = original.replace(/^\.github\//, "");
+    const ref = original;
     for (const variant of expandRef(ref)) {
       refCount += 1;
-      const isRooted = /^(knowledge|contracts|entry|agents|cards|docs|tools)\//.test(variant);
+      const isRooted = /^(knowledge|contracts|orca|cards|docs|tools)\//.test(variant);
       const target = isRooted ? path.join(PACK, variant) : path.resolve(path.dirname(file), variant);
       if (existsWithGlob(target)) continue;
       if (!cardDirs.length && variant.startsWith("cards/")) {
@@ -697,18 +700,18 @@ notes.push(`示例：检查代码块，命中 ${sampleCount} 处占位名`);
 // 6) 卡片七节
 const SECTIONS = ["## 1. 触发", "## 2. 开工前三个事实", "## 3. 步骤", "## 4. 产物", "## 5. 完成判据", "## 6. 失败"];
 for (const dir of cardDirs) {
-  const file = path.join(cardsDir, dir.name, "SKILL.md");
+  const file = path.join(cardsDir, dir.name, "card.md");
   if (!fs.existsSync(file)) {
-    fail(`cards/${dir.name} 缺 SKILL.md`);
+    fail(`cards/${dir.name} 缺 card.md`);
     continue;
   }
   const text = readText(file);
   const fm = parseFrontmatter(text);
-  if (!fm.data?.name) fail(`cards/${dir.name}/SKILL.md 缺 frontmatter name`);
+  if (!fm.data?.name) fail(`cards/${dir.name}/card.md 缺 frontmatter name`);
   else if (fm.data.name !== dir.name) fail(`cards/${dir.name} 的 name 与目录名不一致`);
-  if (!fm.data?.description) fail(`cards/${dir.name}/SKILL.md 缺 description`);
+  if (!fm.data?.description) fail(`cards/${dir.name}/card.md 缺 description`);
   for (const section of SECTIONS) {
-    if (!text.includes(section)) fail(`cards/${dir.name}/SKILL.md 缺小节：${section}`);
+    if (!text.includes(section)) fail(`cards/${dir.name}/card.md 缺小节：${section}`);
   }
 }
 if (cardDirs.length) {
@@ -722,7 +725,7 @@ if (cardDirs.length) {
         fail(`cards/index.json 缺 ${dir.name} —— 跑 node tools/build-index.mjs`);
         continue;
       }
-      const cardText = readText(path.join(cardsDir, dir.name, "SKILL.md"));
+      const cardText = readText(path.join(cardsDir, dir.name, "card.md"));
       const fm = parseFrontmatter(cardText);
       if (row[1] !== (fm.data.block ?? "")) {
         fail(`cards/index.json 的 block 与卡不一致：${dir.name} 写 ${row[1]}，实际 ${fm.data.block ?? ""}`);
@@ -741,7 +744,7 @@ notes.push(`卡片：${cardDirs.length} 张`);
 
 // 6.1) 卡片不许回指块地图 —— 块地图是入口，回指等于让读者再读一遍路由
 for (const dir of cardDirs) {
-  const text = readText(path.join(cardsDir, dir.name, "SKILL.md"));
+  const text = readText(path.join(cardsDir, dir.name, "card.md"));
   if (/knowledge\/blocks\//.test(text)) {
     fail(`卡片 ${dir.name} 指向块地图 —— 「只读这几册」不该回指入口`);
   }
@@ -764,7 +767,7 @@ const blocksRoot = path.join(knowledgeRoot, "blocks");
 const sheetFiles = walk(knowledgeRoot).filter(
   (file) => file.endsWith(".md") && !file.startsWith(blocksRoot + path.sep),
 );
-const refTexts = [...cardFiles, ...walk(knowledgeRoot), ...walk(path.join(PACK, "entry"))].map(
+const refTexts = [...cardFiles, ...walk(knowledgeRoot), ...walk(path.join(PACK, "orca"))].map(
   (file) => ({ file, text: readText(file) }),
 );
 const orphans = sheetFiles.filter((sheet) => {
@@ -783,48 +786,7 @@ for (const sheet of sheetFiles) {
 }
 notes.push(`孤儿册：${orphans.length} 册；册头：${sheetFiles.length} 册都有摘要与指向`);
 
-// 8) 隐私
-const rules = JSON.parse(readText(path.join(PACK, "tools", "sensitive-rules.json")));
-const skipExt = new Set(rules.skipExtensions ?? []);
-// The scope comes from `sensitive-rules.json` (`include` / `includeExtensions`), not from the prose
-// roots above: the case files, the templates and the configuration are committed too, and a real
-// object name pasted into an eval prompt leaks exactly like one pasted into a card. Keeping the
-// list in the rules file is what stops the two from drifting - a second copy here would be the one
-// that goes stale.
-const privacyRoots = rules.include ?? SCAN_ROOTS;
-const privacyExt = rules.includeExtensions ?? SCAN_EXT;
-const privacyFiles = [
-  ...new Set(
-    [
-      ...walk(PACK, { skip: ["node_modules", ".git"] }).filter(
-        (file) =>
-          privacyRoots.some((root) => file.startsWith(path.join(PACK, root))) &&
-          privacyExt.some((ext) => file.endsWith(ext)),
-      ),
-      ...["README.md", "README.zh-CN.md", "CONTRIBUTING.md", "SECURITY.md", "SKILL.md"]
-        .map((name) => path.join(PACK, name))
-        .filter((file) => fs.existsSync(file)),
-    ].map((file) => path.resolve(file)),
-  ),
-];
-const skippedPaths = new Set((rules.skipPaths ?? []).map((rel) => path.resolve(PACK, rel)));
-let privacyHits = 0;
-for (const file of privacyFiles) {
-  if (skippedPaths.has(path.resolve(file))) continue;
-  if (skipExt.has(path.extname(file))) continue;
-  const text = readText(file);
-  for (const rule of rules.patterns) {
-    const re = new RegExp(rule.re, "g");
-    for (const match of text.matchAll(re)) {
-      privacyHits += 1;
-      const line = text.slice(0, match.index).split(/\r?\n/).length;
-      fail(`隐私(${rule.id} ${rule.why})：${path.relative(PACK, file)}:${line} → ${match[0]}`);
-    }
-  }
-}
-notes.push(`隐私：命中 ${privacyHits} 处（扫 ${privacyFiles.length} 个文件）`);
-
-// 8b) 运行产物不入库
+// 8) 运行产物不入库
 // `evals/runs` 与 `evals/trigger-runs` 是本地实跑记录：系统 id、客户机、对象名、真实行数与耗时。
 // 那是客户独有的数据，一旦提交或被 `package.json` 的 `files` 带进发布物就是泄露。这里把
 // 「不入库」钉成门，而不是靠每次提交前记得。
@@ -852,9 +814,10 @@ notes.push(
 );
 
 // 9) 写法：模棱两可词 / 工具层事实 / 历史叙事（规范见 contracts/20-writing.md）
-const PROSE_ROOTS = ["knowledge", "contracts", "entry", "agents"];
+const PROSE_ROOTS = ["knowledge", "contracts", "orca"];
 const PROSE_EXTRA_FILES = [
   path.join(PACK, "README.md"),
+  path.join(PACK, "AGENTS.md"),
   ...walk(path.join(PACK, "docs")),
 ].filter((file) => fs.existsSync(file));
 const SPEC_FILE = path.join(PACK, "contracts", "20-writing.md");
@@ -879,7 +842,7 @@ const BANNED_PROSE = [
     // `activationExecuted` / `chkl:properties` 是 `answer` 里原样的 SAP 属性，`nextOffset` /
     // `truncated` / `maxResults` / `responseFormat` 是工具自己的参数与回答字段 —— 它们都由工具
     // 自己报，写进卡片的后果是上游改名后本包还在背旧名字（2026-08 审校）。
-    re: /\b(existingRequestOnly|alreadyRecordedIn|readBack|statusType|transportDecision|recordedIn|allowGroupByRewrite|confirmedForeign\w*|activationExecuted|inactiveIdenticalToActive|nextOffset|responseFormat|maxResults|truncated|chkl:properties)\b/g,
+    re: /\b(existingRequestOnly|alreadyRecordedIn|readBack|statusType|transportDecision|recordedIn|allowGroupByRewrite|confirmedForeign\w*|activationExecuted|inactiveIdenticalToActive|nextOffset|responseFormat|maxResults|truncated|chkl:properties|recovered|remainingInactive|typeNote|requestedType|resolvedType|ddic-statement|taskToUse|taskToCreate|myOpenTasks|ownerIsMe|nextAction|leftovers|ownOpenTask|foreignOpenTask|parentRequestBooking|unbooked|sySubrc)\b|recovery\.cleared|recovery\.steps|pruned\.purged|operations: \[\]/g,
     why: "返回字段 —— 归 MCP 的回包（20-writing §2）",
   },
   { re: /退役|相对上一版|历史上都写过|旧包/g, why: "历史叙事 —— 只描述现在" },
@@ -1053,17 +1016,6 @@ if (fs.existsSync(casesDir)) {
   }
 }
 
-// 10b) 行尾与编码：统一 LF、无 BOM。
-//
-// 混合行尾不改渲染，但会让批量替换失配（实测：一次按原文替换因为文件是 CRLF 而整段没匹配上），
-// 也会让 diff 整文件变红。所以这两条也是门的一部分。
-for (const file of docs) {
-  const text = readText(file);
-  const where = path.relative(PACK, file);
-  if (text.includes("\r\n")) fail(`${where} 是 CRLF —— 统一成 LF`);
-  if (text.charCodeAt(0) === 0xfeff) fail(`${where} 带 BOM`);
-}
-
 // 11) 体量上限：一册 / 一卡是「整篇读进来」的，到顶先拆再写（规范见 contracts/20-writing.md §5）
 const SIZE_CEILINGS = [
   { label: "知识册", files: walk(path.join(PACK, "knowledge")).filter((entry) => entry.endsWith(".md")), ceilingKb: 16 },
@@ -1071,10 +1023,7 @@ const SIZE_CEILINGS = [
   { label: "块地图", files: walk(path.join(PACK, "knowledge", "blocks")).filter((file) => file.endsWith(".md")), ceilingKb: 8 },
   {
     label: "入口",
-    files: [
-      ...(fs.existsSync(path.join(PACK, "SKILL.md")) ? [path.join(PACK, "SKILL.md")] : []),
-      ...walk(path.join(PACK, "entry")).filter((file) => /\.(md|mdc|block)$/.test(file)),
-    ],
+    files: fs.existsSync(path.join(PACK, "SKILL.md")) ? [path.join(PACK, "SKILL.md")] : [],
     ceilingKb: 3.5,
   },
 ];
@@ -1098,22 +1047,11 @@ const blockMaps = fs.existsSync(blocksDir)
       .filter((name) => name.endsWith(".md"))
       .map((name) => ({ name, text: readText(path.join(blocksDir, name)) }))
   : [];
-// 工作区安装不带 entry/（入口已写进客户端文件），可达性改看装好的入口。
-const templateEntryFiles = [
-  ...(fs.existsSync(path.join(PACK, "SKILL.md")) ? [path.join(PACK, "SKILL.md")] : []),
-  ...walk(path.join(PACK, "entry")).filter((file) => /\.(md|mdc|block)$/.test(file)),
-];
-const installedEntryFiles = [
-  path.join(PACK, "copilot-instructions.md"),
-  path.join(PACK, "..", "CLAUDE.md"),
-  path.join(PACK, "..", "AGENTS.md"),
-  path.join(PACK, "..", "GEMINI.md"),
-  path.join(PACK, "..", ".cursor", "rules", "abap-atlas.mdc"),
-].filter((file) => fs.existsSync(file));
-const entryFiles = templateEntryFiles.length > 0 ? templateEntryFiles : installedEntryFiles;
+// 单一入口：包根 `SKILL.md`（源码与安装副本都是这个形状）。
+const entryFiles = [path.join(PACK, "SKILL.md")].filter((file) => fs.existsSync(file));
 const entryText = entryFiles.map((file) => readText(file)).join("\n");
 for (const dir of cardDirs) {
-  const direct = entryText.includes(`cards/${dir.name}/SKILL.md`);
+  const direct = entryText.includes(`cards/${dir.name}/card.md`);
   const owners = blockMaps.filter((block) => block.text.includes("`" + dir.name + "`")).map((block) => block.name);
   if (!direct && owners.length === 0) {
     fail(`卡片既不在入口表里、也不在任何块地图里：${dir.name}`);
@@ -1154,8 +1092,8 @@ const ENTRY_ANCHORS = [
   "knowledge/blocks/abap.md",
   "knowledge/blocks/cds.md",
   "knowledge/blocks/rap.md",
-  "cards/fs-intake/SKILL.md",
-  "cards/abap-tech-design/SKILL.md",
+  "cards/fs-intake/card.md",
+  "cards/abap-tech-design/card.md",
   "knowledge/route/no-mcp.md",
 ];
 for (const file of entryFiles) {
@@ -1188,7 +1126,7 @@ notes.push("块地图：只留跨卡通用册子");
 
 // 16) 卡片 §7 读取预算：必读 ≤ 5 册，且分「必读 / 按需」
 for (const dir of cardDirs) {
-  const text = readText(path.join(cardsDir, dir.name, "SKILL.md"));
+  const text = readText(path.join(cardsDir, dir.name, "card.md"));
   // 产物骨架里的 `## 7.` 是代码块内容，不是小节标题。
   const body = text.replace(/```[\s\S]*?```/g, "");
   const section = (body.split(/^## 7\./m)[1] || "").split(/^## 8\./m)[0];
@@ -1252,7 +1190,7 @@ if (triggerSet) {
 // 18) 描述边界：description 要点名兄弟卡，易混时指明用哪张
 const SIBLING = /(?:abap|rap|cds|fs)-[a-z0-9-]+/g;
 for (const dir of cardDirs) {
-  const text = readText(path.join(cardsDir, dir.name, "SKILL.md"));
+  const text = readText(path.join(cardsDir, dir.name, "card.md"));
   const desc = parseFrontmatter(text).data?.description ?? "";
   const others = [...desc.matchAll(SIBLING)].map((match) => match[0]).filter((name) => name !== dir.name);
   if (others.length === 0) {
@@ -1261,56 +1199,75 @@ for (const dir of cardDirs) {
 }
 notes.push(`描述边界：${cardDirs.length} 张卡都点名了兄弟卡`);
 
-// 19) 入口块同一性：三个标记块入口写的是同一条规则，内容漂了就是两套说法
-const blockEntryFiles = ["claude.md.block", "agents.md.block", "gemini.md.block", "aider.md.block"].map((name) =>
-  path.join(PACK, "entry", name),
-);
-if (!blockEntryFiles.some((file) => fs.existsSync(file))) {
-  // 装好的副本不带 entry/：那几份只在发布物里，入口已经是包根的 SKILL.md。
-  notes.push("入口块：源码模板不在（装好的副本），跳过同一性检查");
-} else {
-  const blockEntryTexts = blockEntryFiles.map((file) => (fs.existsSync(file) ? readText(file) : ""));
-  if (blockEntryTexts.some((text) => text === "")) {
-    fail("入口块缺失：entry/ 下的 claude / agents / gemini / aider 四份标记块都要在");
-  } else if (new Set(blockEntryTexts).size !== 1) {
-    fail("标记块入口内容不一致 —— 它们写同一条规则，差异只该在客户端文件名上");
-  }
-  notes.push("入口块：四个标记块内容一致");
-}
-
-// 20) 入口只做指针：各客户端入口是同一份指针文案（差异只在 frontmatter / 标记）；
-// 路由正文只在包根 `SKILL.md`，入口指过去，不复述规则。
+// 19) 单入口与卡片命名：SKILL.md 是唯一入口，frontmatter 只留 name / description；
+//     不再保留多客户端入口目录与卡片旧文件名。
 {
   const skillFile = path.join(PACK, "SKILL.md");
-  const pointerFiles = [
-    "copilot-instructions.md",
-    "claude.md.block",
-    "agents.md.block",
-    "gemini.md.block",
-    "aider.md.block",
-    "cursor.mdc",
-    "windsurf.md",
-  ].map((name) => path.join(PACK, "entry", name));
   if (!fs.existsSync(skillFile)) {
     fail("SKILL.md 不在包根 —— 安装出去的 skill 目录需要一个入口");
-  } else if (pointerFiles.some((file) => fs.existsSync(file))) {
-    const normalize = (text) =>
-      text
-        .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "")
-        .replace(/<!--\s*abap-atlas-skill:begin\s*-->/g, "")
-        .replace(/<!--\s*abap-atlas-skill:end\s*-->/g, "")
-        .trim();
-    const present = pointerFiles.filter((file) => fs.existsSync(file));
-    const base = normalize(readText(present[0]));
-    let mismatch = false;
-    for (const file of present.slice(1)) {
-      if (normalize(readText(file)) !== base) {
-        mismatch = true;
-        fail(`入口指针不一致：${path.relative(PACK, file)} 与 ${path.relative(PACK, present[0])} —— 各客户端入口只该差在 frontmatter / 标记`);
+  } else {
+    const fm = parseFrontmatter(readText(skillFile));
+    const keys = Object.keys(fm.data ?? {});
+    if (!fm.data?.name) fail("SKILL.md 缺 frontmatter name");
+    if (!fm.data?.description) fail("SKILL.md 缺 frontmatter description");
+    const extra = keys.filter((key) => key !== "name" && key !== "description");
+    if (extra.length) fail(`SKILL.md frontmatter 只留 name / description，多了：${extra.join(", ")}`);
+  }
+  for (const gone of [
+    path.join(PACK, "entry"),
+    path.join(PACK, "agents"),
+    path.join(PACK, ".github", "copilot-instructions.md"),
+  ]) {
+    if (fs.existsSync(gone)) fail(`去多模型后不再保留：${path.relative(PACK, gone)}`);
+  }
+  for (const dir of cardDirs) {
+    if (fs.existsSync(path.join(cardsDir, dir.name, "SKILL.md"))) {
+      fail(`cards/${dir.name}/SKILL.md 是旧卡片文件名 —— 卡片一律用 card.md`);
+    }
+    if (!fs.existsSync(path.join(cardsDir, dir.name, "card.md"))) {
+      fail(`cards/${dir.name} 缺 card.md`);
+    }
+  }
+  notes.push("单入口：SKILL.md 是唯一入口，frontmatter 只有 name / description，卡片均为 card.md");
+}
+
+// 20) 入口路径与发布清单：SKILL.md 不再指向卡片旧文件名；发布物带 Orca 模板、不带多客户端入口。
+{
+  const skillFile = path.join(PACK, "SKILL.md");
+  if (fs.existsSync(skillFile) && /cards\/[a-z0-9-]+\/SKILL\.md/.test(readText(skillFile))) {
+    fail("SKILL.md 仍引用 cards/…/SKILL.md —— 卡片路径改为 card.md");
+  }
+  if (inRepository) {
+    const published = JSON.parse(readText(path.join(PACK, "package.json"))).files ?? [];
+    for (const gone of ["agents", "entry"]) {
+      if (published.includes(gone)) fail(`package.json 的 files 仍包含多模型目录：${gone}`);
+    }
+    if (!published.includes("orca")) fail("package.json 的 files 缺 orca —— Orca 模板要随包发布");
+    if (ORCA_BOTS.length !== 1) {
+      fail(`orca 目标清单只保留单个开发 bot（实际 ${ORCA_BOTS.length} 个）`);
+    }
+    if (!ORCA_BOTS.some((bot) => bot.name === MAIN_BOT_NAME && bot.role === "main")) {
+      fail(`orca 目标清单缺开发 bot：${MAIN_BOT_NAME}`);
+    }
+    for (const bot of ORCA_BOTS) {
+      if (bot.name !== MAIN_BOT_NAME) fail(`orca 目标清单只能是单个开发 bot ${MAIN_BOT_NAME}：${bot.name}`);
+      if (!bot.purpose) fail(`orca 目标清单缺 purpose：${bot.name}`);
+      for (const rel of [bot.soul, bot.memory]) {
+        if (!fs.existsSync(path.join(PACK, rel))) fail(`缺少 Orca 安装模板：${rel}`);
+      }
+      const soulFile = path.join(PACK, bot.soul);
+      if (fs.existsSync(soulFile)) {
+        const soulText = readText(soulFile);
+        if (!soulText.includes(bot.name)) fail(`${bot.soul} 没点名 bot 名：${bot.name}`);
+        for (const anchor of ["skills/abap-atlas/SKILL.md", "contracts/00-nonnegotiables.md"]) {
+          if (!soulText.includes(anchor)) fail(`${bot.soul} 缺锚点：${anchor}`);
+        }
       }
     }
-    if (!mismatch) notes.push("入口：各客户端入口是同一份指针");
+    const legacyBotsDir = path.join(PACK, "orca", "bots");
+    if (fs.existsSync(legacyBotsDir)) fail(`不再保留多 bot 模板目录：${path.relative(PACK, legacyBotsDir)}`);
   }
+  notes.push(`发布清单：files 带 orca、不带 agents/entry；SKILL.md 只用 card.md；Orca 模板在位（单开发 bot ${MAIN_BOT_NAME}）`);
 }
 
 // 23) 块地图路由块：路由依据必须来自卡片 description，块地图只做它的生成投影
@@ -1369,6 +1326,30 @@ if (inRepository) {
     }
     if (checked) notes.push(`契约：abap-atlas README × ${checked} 块与生成块一致`);
   }
+}
+
+// 24) 节号引用：`文件.md` §N 必须真的有这一节（卡片是数字节，知识册多中文节，两种都认）。
+{
+  let sectionRefs = 0;
+  for (const file of docs) {
+    const text = readText(file);
+    for (const match of text.matchAll(/`([^`\n]*\.md)`\s*(?:的\s*)?§\s*([一二三四五六七八九十]+|[0-9]+(?:\.[0-9]+)?)/g)) {
+      const ref = match[1];
+      if (ref.startsWith("abap-atlas/")) continue; // 上游仓库，不在本包
+      const isRooted = /^(knowledge|contracts|orca|cards|docs|tools)\//.test(ref);
+      if (!isRooted && !/^\.\.?\//.test(ref)) continue;
+      const target = isRooted ? path.join(PACK, ref) : path.resolve(path.dirname(file), ref);
+      if (!fs.existsSync(target)) continue; // 文件本身缺失已由第 2 项报
+      sectionRefs += 1;
+      const section = match[2];
+      const targetText = readText(target);
+      const found = /^[0-9]/.test(section)
+        ? new RegExp(`^#{2,3}\\s*${section.replace(".", "\\.")}[.\\s]`, "m").test(targetText)
+        : new RegExp(`^#{2,3}\\s*${section}[、.\\s]`, "m").test(targetText);
+      if (!found) fail(`${path.relative(PACK, file)} → 节号不存在：${ref} §${section}`);
+    }
+  }
+  notes.push(`节号引用：检查 ${sectionRefs} 条`);
 }
 
 if (!quiet) for (const note of notes) console.log(`· ${note}`);

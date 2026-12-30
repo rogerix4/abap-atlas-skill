@@ -64,7 +64,7 @@ AT SELECTION-SCREEN OUTPUT.
 
 > 要「输入值必须存在」→ 检查表；只想「给个清单方便选」→ 值表 / 搜索帮助。
 
-## 九、动态选择屏（`FREE_SELECTIONS_*`）
+## 四、动态选择屏（`FREE_SELECTIONS_*`）
 
 ```abap
 DATA: ls_selid TYPE rsdynsel-selid,

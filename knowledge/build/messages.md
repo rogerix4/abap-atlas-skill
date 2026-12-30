@@ -90,7 +90,10 @@ ls_log-subobject = 'UPLOAD'.         " SLG0 里建好的子对象
 ls_log-extnumber = '<自己给的检索键>'.
 CALL FUNCTION 'BAL_LOG_CREATE' EXPORTING i_s_log = ls_log IMPORTING e_log_handle = lv_handle.
 
-ls_msg-msgty = 'E'.  ls_msg-msgid = 'ZMM'.  ls_msg-msgno = '001'.  ls_msg-msgv1 = lv_matnr.
+ls_msg-msgty = 'E'.
+ls_msg-msgid = 'ZMM'.
+ls_msg-msgno = '001'.
+ls_msg-msgv1 = lv_matnr.
 CALL FUNCTION 'BAL_LOG_MSG_ADD' EXPORTING i_log_handle = lv_handle  i_s_msg = ls_msg.
 
 APPEND lv_handle TO lt_handle.

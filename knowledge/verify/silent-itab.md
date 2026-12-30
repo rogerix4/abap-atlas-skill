@@ -20,7 +20,7 @@
 | `INSERT` / `MODIFY` / `DELETE` 后读 `sy-tabix` | 这三个语句**都不设置** `sy-tabix`（只有 `APPEND` 会设）；哈希表的 `sy-tabix` 恒为 0。实测：`READ INDEX 2` 后为 2，`MODIFY` / `INSERT` / `DELETE` 之后仍为 2；哈希表 `READ` 后为 0 | 需要位置自己记；别拿 `sy-tabix` 判「第几行」 |
 | `MODIFY` / `DELETE` 没自动挑键 | 键 / 索引必须写明；不带 `TABLE` 在 `LOOP AT` 里语法合法但语义是「索引访问、隐式改当前行」 | 按某个键改就写 `TABLE` / `USING KEY` |
 | 以为 `DELETE` 会把内存还回去 | `DELETE` **不释放**内表内存；删空的表 `IS INITIAL` 为真但仍占内存 | 要还内存用 `FREE`（`CLEAR` 保留 `INITIAL SIZE` 那部分） |
-| 带头表行的内表 `CLEAR` 后行还在 | 必须写 `dobj[]` 才删行；`LOOP AT itab` / `MODIFY itab` / `READ TABLE itab` 省工作区时隐式用表头行（⚠️ 这种表在 OO 上下文里直接编译不过：`Tables with headers are no longer supported in an OO context`） | 用 `CLEAR itab[]`； 新代码别用带表头行的类型，一律显式工作区 |
+| 带头表行的内表 `CLEAR` 后行还在 | 必须写 `dobj[]` 才删行；`LOOP AT itab` / `MODIFY itab` / `READ TABLE itab` 省工作区时隐式用表头行（⚠️ 这种表在 OO 上下文里直接编译不过：`Tables with headers are no longer supported in an OO context`） | 用 `CLEAR itab[]`；新代码别用带表头行的类型，一律显式工作区 |
 
 ## 二、循环与匹配
 

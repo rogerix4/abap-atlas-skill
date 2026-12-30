@@ -10,11 +10,11 @@
 
 - 连远端的是 `abap-atlas` MCP 服务器，它的 `policy`（读写开关、包白名单、系统模式）管住能碰到什么。本包**不替代**那层：包里没有绕过 policy 的通道。
 - 确定性校验（建表类名字、传输描述 ASCII、SQL 只读、回读）在 `abap-atlas` 的工具里，**不是安全边界**。
-- 安装时写进目标仓库的是 `.github/` 下的文件，`install --apply` 之前可以预演看清单。
+- 普通模式安装只写 `.agents/skills/abap-atlas/`（用户级 `~/.agents/skills/abap-atlas/`）；Orca 模式只写 bot home 下的 `skills/abap-atlas/`、按条件写 `SOUL.md` / `MEMORY.md` 并调用 `orca bot tools add`。`install --apply` 之前可以预演看清单；配置文件只检查存在性，不读取内容。
 
 ## 包里不该出现的东西
 
-系统 id、地址、账号、客户对象名、真实业务数据。`tools/check.mjs` 的隐私门按 `tools/sensitive-rules.json` 扫；项目私有配置放包外（`docs/PRIVATE-CONFIG.md`）。
+系统 id、地址、账号、客户对象名、真实业务数据。`tools/check.mjs` 做内容 / 结构 / 契约检查；格式与隐私检查由维护流水线负责（不在本仓阻断），项目私有配置放包外（`docs/PRIVATE-CONFIG.md`）。
 
 ## 支持的版本
 

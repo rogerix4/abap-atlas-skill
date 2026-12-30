@@ -10,12 +10,17 @@
 " ① 容器三选一：cl_gui_custom_container（要画 dynpro 控件）· cl_gui_docking_container · cl_gui_splitter_container
 CREATE OBJECT go_container EXPORTING repid = sy-repid dynnr = sy-dynnr extension = 3000.
 CREATE OBJECT go_grid EXPORTING i_parent = go_container.
-gs_layo-zebra = 'X'.  gs_layo-col_opt = 'X'.  gs_layo-sel_mode = 'A'.  gs_layo-edit = 'X'.
+gs_layo-zebra    = 'X'.
+gs_layo-col_opt  = 'X'.
+gs_layo-sel_mode = 'A'.
+gs_layo-edit     = 'X'.
 CALL FUNCTION 'LVC_FIELDCATALOG_MERGE'
   EXPORTING i_structure_name = 'ZMM_ALV_VIEW' CHANGING ct_fieldcat = gt_fcat.
 go_grid->set_table_for_first_display(
   EXPORTING is_layout = gs_layo CHANGING it_outtab = gt_out it_fieldcatalog = gt_fcat ).
-IF gs_layo-edit = 'X'.  go_grid->set_ready_for_input( 1 ).  ENDIF.
+IF gs_layo-edit = 'X'.
+  go_grid->set_ready_for_input( 1 ).
+ENDIF.
 cl_gui_cfw=>flush( ).
 ```
 

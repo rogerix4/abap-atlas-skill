@@ -60,7 +60,7 @@ authorization master ( instance )
 }
 ```
 
-⚠️ **激活顺序**：先激活**行为池类**，再激活 BDEF。反了一直回 `implementation class <池> named by the behaviour definition is still inactive after activating it together with the definition`，`remainingInactive` 为空、不给线索。
+⚠️ **激活顺序**：先激活**行为池类**，再激活 BDEF。反了一直回 `implementation class <池> named by the behaviour definition is still inactive after activating it together with the definition`，且未激活清单为空、不给线索。
 
 **服务定义**（`expose` 一个**已激活**的实体即可，不需要 BDEF）：
 
@@ -76,7 +76,7 @@ define service ZUI_SALES_ORDER {
 | 件 | 规范做法 | 禁止 / 替代 |
 |---|---|---|
 | 根视图实体 | `define root view entity` + 激活 | 报 `DDL source could not be saved` ⇒ 该系统不支持视图实体：**停下来问需求**，禁止自己退成经典 `define view` |
-| 行为定义（BDEF） | 工具可建（`adt_object_create`）；实体名需改成根视图名；managed 要带 `persistent table <表>` 与 `managed implementation in class <池> unique;`，类先激活、BDEF 后激活 | 报 `The referenced STOB object does not exist` ⇒ 本系统这条通道不可用，如实说「带行为的 BO 本轮交不出」；报 `No persistency is specified` ⇒ 补 **BDEF 里的 `persistent table`**，不是查视图；报 `Operations need to be implemented … implementation class needs to be specified` ⇒ 只写了 `managed;` |
+| 行为定义（BDEF） | 工具可建（`adt_object_create`）；实体名需改成根视图名；managed 要带 `persistent table <表>` 与 `managed implementation in class <池> unique;`，类先激活、BDEF 后激活（配方与报错见 §一） | 报 `The referenced STOB object does not exist` ⇒ 本系统这条通道不可用，如实说「带行为的 BO 本轮交不出」；其余激活报错按 §一 的配方处置 |
 | 服务定义（SRVD） | `adt_object_create` + 激活；`expose` 的实体必须先激活 | 实体不存在时激活报 `Entity '<名>' does not exist`（实测，`SDDIC_ADT_SRVD 004`）；补上实体并激活后，SRVD 再次激活即通过 |
 | 服务绑定（SRVB） | 建 + 激活 | ⚠️ 定制客户机上发布 V4 被拒（实测原文：`(Un-)Publishing of SRVB <名> in Customizing Client not allowed`）⇒ 要在这类客户机上能被调，就建 **V2** 绑定（实测同一天内 V2 建完就能发：`Local Service Endpoint of service … is activated locally`） |
 
@@ -89,4 +89,3 @@ define service ZUI_SALES_ORDER {
 - **`define service` 至少要暴露一个对象**（CDS 实体或 AMDP 过程实现）—— 这是把它按 `C0` 契约发布给可扩展性的前提。
 - **被扩展的服务定义必须显式允许扩展**：注解 `@AbapCatalog.extensibility.extensible` 置 `true`，否则扩展语句不成立。
 - **`PROVIDER CONTRACTS ODATA …`** 声明 provider 契约；契约类型各有一套必须遵守的规则（类型不同、检查不同）。
-

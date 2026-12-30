@@ -42,7 +42,7 @@
 
 | 取证 | 怎么取 | 踩过的错 |
 |---|---|---|
-| 模板**真实扩展名** | 优先 `adt_smw0 action=info`（或直接读 `WWWPARAMS` 的 `RELID = 'MI'` + `OBJID = <模板名>`）的 `extension` / `filename` / `filesize` | 按 `.xlsx` 写死、实际是 `.xls` ⇒ 打开报损坏 |
+| 模板**真实扩展名** | 优先 `adt_smw0 action=info`（或直接读 `WWWPARAMS` 的 `RELID = 'MI'` + `OBJID = <模板名>`）的扩展名 / 文件名 / 文件大小 | 按 `.xlsx` 写死、实际是 `.xls` ⇒ 打开报损坏 |
 | `SAVEAS` 的**格式号** | `XlFileFormat` 枚举：`.xls` 用 **56**（xlExcel8） | 写 `1` 不是合法值 ⇒ 变形 / 打不开 |
 | 写完**回读一次** | 第一个单元格写完立即 `GET PROPERTY OF <cell> 'VALUE'`，空 ⇒ 报错退出 | 静默出一份只有模板的文件 |
 

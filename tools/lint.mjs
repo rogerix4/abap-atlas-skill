@@ -2,7 +2,7 @@
 // 用法：node tools/lint.mjs <文件…> [--json] [--warn-as-error]
 // 退出码：有 error → 1；只有 warning → 0（除非 --warn-as-error）
 //
-// 判据来源：contracts/00-nonnegotiables.md（红线）+ knowledge/code/*（写法）。
+// 判据来源：contracts/00-nonnegotiables.md（红线）+ knowledge/build/*（写法）。
 // 这里**不判命名**：命名由 config/defaults.json 的 patterns 判，流程在写入前确认。
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";

@@ -13,7 +13,7 @@ block: rap
 
 ## 2. 开工前三个事实
 
-> 变更/交付类任务：这三行先写出来（事实 / 来源 / 缺了会怎样），写不出就停下来问。只读/设计类任务：先自行核对这三项，缺关键项再问，不要为格式而输出（→ `knowledge/route/modes.md`）。
+> 模式口径见 `knowledge/route/modes.md`：变更/交付先写出这三行（写不出就停）；只读/设计先核对、缺关键项再问，不为格式输出。
 
 | 事实 | 从哪来 | 缺了会怎样 |
 |---|---|---|
@@ -27,11 +27,11 @@ block: rap
 
 1. **定 BDEF 名**：**与根视图实体同名**（`naming.patterns.BDEF` 由根视图推出）；确认根视图已激活，并把名字交用户确认后才建（`contracts/10-naming.md` §2）。
 2. **建 BDEF**：`define behavior for <根视图实体名>`—— 实体必须指向根视图，不是 BDEF 自己的名字。（有 abap-atlas 时：`adt_object_create`）
-   - ⚠️ 骨架里的实体名是 **BDEF 自己的名字**，必须改成**根视图名**，否则激活报 `Type "<BDEF 名>" is unknown`。
+   - ⚠️ 骨架里的实体名是 **BDEF 自己的名字**，必须改成**根视图名**（漏改的报错见 §6）。
    - `lock master` / `authorization master ( instance )` 写在 `define behavior for` 的**头部**（`{}` 之前）、**不带分号**；写进 `{}` 里会报 `"action | ancestor | ..." was expected, not "lock"`。`strict ( 2 )` 下缺这两句时，激活会报“必须标 lock master / authorization master”。
-   - `adt_cds_write action=rap_handler_skeleton_create` 对**未激活**的 BDEF 返回空骨架（`operations: []`）——先把 BDEF 弄到能激活（或手写 handler），骨架才有内容。
+   - `adt_cds_write action=rap_handler_skeleton_create` 只读**已激活**的 BDEF（未激活回空骨架，见 §6）。
    - 只有空 `define behavior for <根视图>`（不声明任何方法）时才不需要实现类。
-   - ⚠️ **`No persistency is specified` 的处置是往 BDEF 里加 `persistent table`，不是改视图**（已实测，见第 3 条下的配方）：`managed;` 只说明“谁管 CRUD”，没说“存哪张表”，SAP 不会替你从视图数据源推。
+   - ⚠️ **缺 `persistent table` 的处置是往 BDEF 里加，不是改视图**（已实测，配方见下条；报错见 §6）：`managed;` 只说明「谁管 CRUD」，没说「存哪张表」。
 3. **补 `persistent table` + 点实现类**（managed 的最小可激活形状，已实测一次激活通过）：
    ```abap
    managed implementation in class zcl_<池名> unique;
@@ -44,12 +44,12 @@ block: rap
      field ( readonly ) <key 字段>;
    }
    ```
-   - `persistent table <DDIC 表>` 写在 `define behavior for` 头里（`lock` / `authorization` 之前，不带分号）——缺它报 `No persistency is specified`。参照物：交付态 BDEF `DEMO_RAP_R_M_DEFINE_KEY` 就是这么写的（`persistent table demo_dbtab_root`）。
-   - 只写 `managed;` 不点实现类时，报 `Operations need to be implemented … implementation class needs to be specified` ⇒ 换成 `managed implementation in class <池> unique;`。
-   - ⚠️ **激活顺序是硬约束**：先激活**行为池类**（`adt_object_activate type=CLAS`），再激活 BDEF。反了就一直回 `implementation class <池> named by the behaviour definition is still inactive after activating it together with the definition`，而 `remainingInactive` 是空的（不给线索）。类单独激活成功、只留 `The operation "INSTANCE AUTHORIZATION <根视图>" is not implemented.` 这个 W 是正常的。
-   - `adt_cds_write action=rap_handler_skeleton_create` 只读**已激活**的 BDEF：回空骨架（`operations: []`）说明 BDEF 还没激活，不是通道坏了。
+   - `persistent table <DDIC 表>` 写在 `define behavior for` 头里（`lock` / `authorization` 之前，不带分号）。参照物：交付态 BDEF `DEMO_RAP_R_M_DEFINE_KEY`（`persistent table demo_dbtab_root`）。
+   - 只写 `managed;` 不点实现类 ⇒ 换成 `managed implementation in class <池> unique;`（报错见 §6）。
+   - ⚠️ **激活顺序是硬约束**：先激活**行为池类**（`adt_object_activate type=CLAS`），再激活 BDEF（反了的报错与判据见 §6）。类单独激活成功、只留 `The operation "INSTANCE AUTHORIZATION <根视图>" is not implemented.` 这个 W 是正常的。
 4. **建实现类**：
    - 建一个行为池 / 行为实现类，`FOR BEHAVIOR OF` 指向 BDEF，并声明它的 `behaviorDefinition`。
+   - 生成 handler 骨架先带 `dryRun` 看一次（不落盘），确认后再写；它只读**已激活**的 BDEF（回空骨架见 §6）。
    - （有 abap-atlas 时：`adt_object_create` · `adt_cds`）
 5. **写实现**：校验 / determination / action 各自落到对应 handler 方法；不要把所有逻辑塞进一个方法。
 6. **检查 → 激活**：先检查、再激活，**通过 BDEF 激活**（不是只激活类）。（有 abap-atlas 时：`adt_object_check` · `adt_object_activate`）
@@ -79,9 +79,9 @@ block: rap
 | 声明的 action 运行时找不到 | handler 没生成 / 没写 | 重跑 `rap_handler_skeleton`，或手写对应方法 |
 | 想知道 BDEF 为什么激活失败，`adt_cds action=bdef_validation_check` 却回「已经存在」 | 那个动作校验的是**新建一个同名 BDEF**，不是既有草稿 | 直接看 `adt_object_activate` 的消息：`No persistency`、缺 `lock master` / `authorization master` 都在那里逐条列 |
 | `No persistency is specified for "<根视图>"` | BDEF 没写 `persistent table <表>` | 在 `define behavior for` 头里补 `persistent table`，别去改视图数据源 |
-| `implementation class <池> … is still inactive`，而 `remainingInactive` 为空 | 激活顺序错：BDEF 带着未激活的类一起激活 | 先 `adt_object_activate type=CLAS` 激活池类，再激活 BDEF |
+| `implementation class <池> named by the behaviour definition is still inactive after activating it together with the definition`，而未激活清单为空（不给线索） | 激活顺序错：BDEF 带着未激活的类一起激活 | 先 `adt_object_activate type=CLAS` 激活池类，再激活 BDEF |
 | `Operations need to be implemented … implementation class needs to be specified` | 只写了 `managed;` | 改成 `managed implementation in class <池> unique;` |
-| `adt_cds_write action=rap_handler_skeleton_create` 回空骨架（`operations: []`） | 它读的是**已激活**的 BDEF | 先把 BDEF 激活；激活前没有真实 op 可生成 |
+| `adt_cds_write action=rap_handler_skeleton_create` 回空骨架（没有任何操作） | 它读的是**已激活**的 BDEF（不是通道坏了） | 先把 BDEF 激活；激活前没有真实 op 可生成 |
 | EML 写入后读不到 | 没 `COMMIT ENTITIES` / 事务边界错 | 按 `rap-eml.md` 的边界补提交 |
 
 ## 7. 只读这几册

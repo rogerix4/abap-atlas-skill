@@ -19,7 +19,9 @@
 - **「输入值存不存在」→ 不写**（字段挂检查表就自动校验；值表 / 搜索帮助只给候选、不拦输入）；**「这个值在这里合不合法」→ 才写**。
 - 只想挂某个搜索帮助：`PARAMETERS p_x TYPE <数据元素> MATCHCODE OBJECT <搜索帮助>.`
 - ⚠️ 违规写法：为「输入值是否存在」自建缓存 + `SELECT … FOR ALL ENTRIES` 判存在（DDIC 已校验，纯冗余）；在值帮助里做权限判断或改业务状态。
-- ⚠️ `SELECT-OPTIONS … FOR <表>-<字段>` 的锚必须在程序里看得见：声明区 `TABLES: <表>.`，或用程序内结构（`DATA: BEGIN OF gs_sel, <字段> TYPE <表>-<字段>, END OF gs_sel.` 且**独立成一条 `DATA`**）。模板里的 `TABLES:` 不删。- ⚠️ 锚**不能**是无表头内表的字段：`SELECT-OPTIONS s_lifnr FOR gt_out-lifnr` 报 `"GT_OUT" is a table without a header line and therefore does not have a component called "LIFNR"`。用标量做锚：`DATA gv_lifnr TYPE lifnr.` + `SELECT-OPTIONS s_lifnr FOR gv_lifnr.`
+- ⚠️ `SELECT-OPTIONS … FOR <表>-<字段>` 的锚必须在程序里看得见：声明区 `TABLES: <表>.`，或用程序内结构（`DATA: BEGIN OF gs_sel, <字段> TYPE <表>-<字段>, END OF gs_sel.` 且**独立成一条 `DATA`**）。模板里的 `TABLES:` 不删。
+- ⚠️ 锚**不能**是无表头内表的字段：`SELECT-OPTIONS s_lifnr FOR gt_out-lifnr` 报 `"GT_OUT" is a table without a header line and therefore does not have a component called "LIFNR"`。用标量做锚：`DATA gv_lifnr TYPE lifnr.` + `SELECT-OPTIONS s_lifnr FOR gv_lifnr.`
+
 ## 三、落位与组合
 
 - `p_` / `s_` / `cb_` / `rb_` 的前缀与长度上限 → `config/defaults.json` 的 `codePrefixes` / `lengthLimits`。
@@ -70,9 +72,7 @@
 - `USING SELECTION-SET variant`：变体名大写；**变体不存在或不属于该屏幕 ⇒ 静默忽略**（这一条未验：带 `USING SELECTION-SET` 的 `SUBMIT` 与 `USING SELECTION-SCREEN` 一样会让单元测试整轮无报告结束 —— 0 条方法、无转储，只能在对话会话里人工试）。
 - 子屏幕：不能用 `CALL SELECTION-SCREEN`；嵌 dynpro 时 **PBO / PAI 两处都要 `CALL SUBSCREEN`**。
 
-
 > 动态控屏（PBO / `MODIFY SCREEN`）、F4 值帮助、DDIC 四个概念、动态选择屏 → `selection-screen-dynamic.md`。
-
 
 ## 六、默认值与变式
 
@@ -86,7 +86,7 @@
 
 > 其余「坑清单」条目已并入上文对应节：`MODIFY SCREEN` / `screen-name` 大写 / `USER-COMMAND` / 隐藏 `INVISIBLE` → `selection-screen-dynamic.md`；隐藏 `OBLIGATORY` → §五；排除用 `OR` / 初始值用 `=` / `LOWER CASE` → §四；手写存在性校验 → §二；F4 自动 ≠ 校验 → `selection-screen-dynamic.md` §三；`return_tab` 用 `[ 1 ]` / `VRM` 的 `id` → `selection-screen-dynamic.md` §二。
 
-## 八、两条必守
+## 八、必守：选择文本在文本池里维护
 
-- **选择文本在文本池里维护**，名字是 `P_*` / `S_*`；回读文本元素时类型给 `S`，回来的名称与 `PARAMETERS` / `SELECT-OPTIONS` 一一对应。
-- **锚表必须可见**：`SELECT-OPTIONS s_x FOR <表>-<字段>` 要求程序里能看见 `<表>`（`TABLES: <表>.` 或引用它的类型）；否则检查阶段就拒。
+- 名字是 `P_*` / `S_*`；回读文本元素时类型给 `S`，回来的名称与 `PARAMETERS` / `SELECT-OPTIONS` 一一对应。
+- 锚表可见与 `SELECT-OPTIONS` 锚点的做法见 §二（漏了检查阶段就拒）。

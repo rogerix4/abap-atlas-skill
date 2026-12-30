@@ -46,5 +46,5 @@
 | S/4HANA Cloud Public Edition / BTP ABAP environment | ABAP Cloud：CDS + RAP + released API；无经典 Dynpro/直接 SELECT |
 | S/4HANA Cloud Private Edition / S/4HANA 本地 | 确认 object 语言版本；能走 ABAP Cloud 就走 ABAP Cloud，需要经典能力才用 Standard ABAP |
 | 标准功能加校验/改行为 | 先查 BAdI / 扩展点 / RAP BO extension point；无可用挂点再问用户 |
-| 外部集成 / 批处理 | 先判实时性与方向；优先 released API / RAP 服务 / BAPI；读 `cards/abap-interface/SKILL.md` |
+| 外部集成 / 批处理 | 先判实时性与方向；优先 released API / RAP 服务 / BAPI；读 `cards/abap-interface/card.md` |
 | 只读分析 / 报表 | 先确认是否允许经典报表；ABAP Cloud 下走 CDS 查询/分析视图 |

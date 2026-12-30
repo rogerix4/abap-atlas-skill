@@ -13,6 +13,7 @@
 - 一个任务跨两种模式时，完成一个模式再切换到下一个；不得拿只读模式的轻流程做写入。
 - 只读模式不得顺手改对象；发现缺陷列进结论或转变更模式。
 - 变更模式不得省掉 `knowledge/verify/atlas-evidence.md` 的证据口径。
+- 卡片 §2 的三行（事实 / 从哪来 / 缺了会怎样）落地到本模式口径：**变更 / 交付**先把三行写出来，写不出就停下来问；**只读 / 设计**先自行核对，缺关键项再问，不为格式输出。
 
 ## 二、只读 / 设计模式
 
@@ -24,13 +25,13 @@
 ## 三、变更 / 交付模式
 
 1. **先读后写**：改存量先读活跃版；新建先查重与命名确认；开工列 3~5 个待答问题与证据台账，先大纲/成员/对象内搜索，不整类通读或重复读。
-2. **写前跑能本地跑的确定性判据**：完整源码先跑 `node tools/lint.mjs <文件> --warn-as-error`（包根执行），0 error 再写，答复附 lint 证据。
+2. **写前跑能本地跑的确定性判据**：大段重写（整源）先落临时文件跑 `node tools/lint.mjs <文件> --warn-as-error`（包根执行），0 error 再写，答复附 lint 证据；局部改以 `adt_object_check` / 激活回包的检查为准（同卡片 `abap-object-edit` §3）。
 3. **改一处 → 激活 → 再改下一处 → 回读**：每处改动写完立即激活，回包说激活执行了才继续下一处（回包说没执行就停下处理，见 `knowledge/verify/atlas-evidence.md`）；最后读 `active` 版核对内容并核未激活清单。
 4. **分支穷举与运行证据**：改已有对象先列创建/修改/事件触发/不同入口等路径；接口 / BAPI / BDT / 批量导入类改动补接口语义证据与运行验证，不能运行写「未验 + 阻塞原因」。
 5. **每步留证据**：证据口径见 `knowledge/verify/atlas-evidence.md`；未验项单列。
 6. **平台门禁先行**：按 `knowledge/intake/platform-gate.md` 判语言版本与 Clean Core 扩展层级。
 7. **质量门按项目要求**：ATC、ABAP Unit、where-used、授权、传输见 `knowledge/verify/quality-gates.md`。
-8. **破坏性操作先确认**：删除、批量改、跨系统写、释放请求，按 `contracts/00-nonnegotiables.md` §4；传输归属按 `adt_transport action=preflight` 回包确认：对象只写子任务 task、父请求层禁止放对象；号能用只看未释放 + 当前开发者自己的（能用就有子 task 直接用、没有就新建）；对象没挂任何未释放请求就问用户要不要新建 TR（不随手挂已有请求）；不自动新建第二个请求或静默写他人请求。
+8. **破坏性操作先确认**：删除、批量改、跨系统写、释放请求，按 `contracts/00-nonnegotiables.md` §4；传输归属按 `adt_transport action=preflight` 回包确认（对象只落子任务 task、父请求层禁止放对象；没挂任何未释放请求先问用户要不要新建 TR）。逐项处置见 `knowledge/intake/dev-process.md` §六；不自动新建第二个请求、不静默写他人请求。
 
 ## 四、常见切换点
 

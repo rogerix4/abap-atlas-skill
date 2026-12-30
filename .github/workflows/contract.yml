@@ -37,7 +37,7 @@ jobs:
           mkdir -p ../abap-atlas-pkg
           curl -fsSL "$url" -o ../abap-atlas-pkg/abap-atlas.tgz
           tar -xzf ../abap-atlas-pkg/abap-atlas.tgz -C ../abap-atlas-pkg
-          chmod +x ../abap-atlas-pkg/package/dist/native/linux-x64/atlas-server.single || true
+          chmod +x ../abap-atlas-pkg/package/dist/native/linux-x64/atlas-server || true
           # 服务启动要一份配置；示例配置足够问目录（不连 SAP）。
           cp ../abap-atlas-pkg/package/abap-atlas.config.example.jsonc ../abap-atlas-pkg/package/abap-atlas.config.jsonc
       - name: 契约检查（必须有上游）

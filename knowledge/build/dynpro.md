@@ -81,7 +81,7 @@ ENDFORM.
 |---|---|
 | 子屏幕里写 `MODULE … AT EXIT-COMMAND` / `SET PF-STATUS` / `SET SCREEN` / `LEAVE SCREEN` | 运行时报错 |
 | 可执行程序里写 `MODULE … AT EXIT-COMMAND` | 编译报错 `"." expected after <模块名>`：这条只属于模块池，而 `adt_object_create` 建的 `PROG` 是可执行程序 |
-| `SET PF-STATUS` 指向一个不存在的东西 | 运行时报错；GUI 状态（CUA）**要单独建 / 搬**，源码里写了名字不等于状态存在 | 先 `adt_gui_status action=list` 看有没有；没有就 `adt_gui_status_write action=create`，或从同族程序 `adt_gui_status_write action=copy` 整体复制 |
+| `SET PF-STATUS` 指向一个不存在的东西 | 运行时报错；GUI 状态（CUA）**要单独建 / 搬**，源码里写了名字不等于状态存在 —— 先 `adt_gui_status action=list` 看有没有；没有就 `adt_gui_status_write action=create`，或从同族程序 `adt_gui_status_write action=copy` 整体复制 |
 | `PROCESS ON VALUE-REQUEST` 里直接读屏幕字段 | 这两个块**不传数据** ⇒ 先 `DYNP_VALUES_READ`，改完 `DYNP_VALUES_UPDATE` |
 | `INITIALIZATION` 里 `DYNP_VALUES_READ` | 读不到用户输入（那时还没有屏幕值） |
 

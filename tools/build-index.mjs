@@ -33,25 +33,25 @@ const rows = [];
 const problems = [];
 
 for (const dir of dirs) {
-  const file = path.join(cardsDir, dir, "SKILL.md");
+  const file = path.join(cardsDir, dir, "card.md");
   if (!fs.existsSync(file)) {
-    problems.push(`cards/${dir} 缺 SKILL.md`);
+    problems.push(`cards/${dir} 缺 card.md`);
     continue;
   }
   const text = readText(file);
   const fm = parseFrontmatter(text);
   if (!fm.data?.name) {
-    problems.push(`cards/${dir}/SKILL.md 缺 frontmatter name`);
+    problems.push(`cards/${dir}/card.md 缺 frontmatter name`);
     continue;
   }
   if (fm.data.name !== dir) {
     problems.push(`cards/${dir} 的 name 与目录名不一致: ${fm.data.name}`);
   }
   if (!fm.data.description) {
-    problems.push(`cards/${dir}/SKILL.md 缺 frontmatter description（路由唯一依据）`);
+    problems.push(`cards/${dir}/card.md 缺 frontmatter description（路由唯一依据）`);
   }
   if (!BLOCKS.has(fm.data.block ?? "")) {
-    problems.push(`cards/${dir}/SKILL.md 的 block 必须是 abap / cds / rap / shared`);
+    problems.push(`cards/${dir}/card.md 的 block 必须是 abap / cds / rap / shared`);
   }
   rows.push([fm.data.name, fm.data.block, estTokens(text), fm.data.description ?? ""]);
 }

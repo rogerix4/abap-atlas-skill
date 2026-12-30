@@ -5,7 +5,7 @@
 
 ## 卡清单
 
-> 下表由 `node tools/build-routes.mjs` 从卡片 `description` 生成；命中依据是完整触发描述，不是短标签。
+> 下表由 `node tools/build-routes.mjs` 从卡片 `description` 生成（路由依据是完整触发描述）。
 
 <!-- routes:begin -->
 | 卡 | 触发（卡片 description，路由依据） |
@@ -36,7 +36,7 @@
 
 ## 跨卡通用
 
-执行模式 → `knowledge/route/modes.md`；平台门禁 → `knowledge/intake/platform-gate.md`；质量门 → `knowledge/verify/quality-gates.md`；工具怎么调 → 工具自己的说明（`adt_help`）；被拒之后怎么判断 → `knowledge/route/atlas.md`；证据分级 → `knowledge/verify/atlas-evidence.md`。
+模式 → `knowledge/route/modes.md` · 平台门禁 → `knowledge/intake/platform-gate.md` · 质量门 → `knowledge/verify/quality-gates.md` · 证据 → `knowledge/verify/atlas-evidence.md` · 症状 → `knowledge/gotchas/index.md` · 被拒 → `knowledge/route/atlas.md` · 无通道 → `knowledge/route/no-mcp.md` · 工具怎么调 → 工具自己的说明（`adt_help`）。
 
 视图语法、注解、参数、DCL 的册子在 `cds-model` 的 §7 里列，这里不重复。
 

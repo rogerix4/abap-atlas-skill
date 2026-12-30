@@ -57,7 +57,9 @@ SELECT b~werks, a~matnr, a~bwtar, a~vprsv, a~stprs, a~verpr, a~salk3
 **三条陷阱**
 
 - **`EKPO` 与 `LIPS` 不能直接连**：`EKPO-EBELP` **5 位**、`LIPS-VGPOS` **6 位** ⇒ 先把短的一侧补到同宽，否则永远匹配不上。
-- **计划交货日期在 `EKET`，不在 `EKPO`**：`EKET-EINDT`（按计划行，一行订单可有多个交货日期）；`EKPO` 里没有 `EINDT` 这个字段。要「每行一个日期」先决定取最早 / 最晚计划行。- **币种在抬头的 `EKKO-WAERS`，`EKPO` 没有币种字段**（`DD03L` 查 `EKPO` 的 `%WAER%` 为 0 行）。取采购订单明细时币种要从 `EKKO` 带下来，不能写 `EKPO-WAERS`，也不要在明细里自己拼一个。- **`BWKEY`（评估范围）不是工厂号** ⇒ 一律用工厂去查（`T001W.BWKEY`）。
+- **计划交货日期在 `EKET`，不在 `EKPO`**：`EKET-EINDT`（按计划行，一行订单可有多个交货日期）；`EKPO` 里没有 `EINDT` 这个字段。要「每行一个日期」先决定取最早 / 最晚计划行。
+- **币种在抬头的 `EKKO-WAERS`，`EKPO` 没有币种字段**（`DD03L` 查 `EKPO` 的 `%WAER%` 为 0 行）。取采购订单明细时币种要从 `EKKO` 带下来，不能写 `EKPO-WAERS`，也不要在明细里自己拼一个。
+- **`BWKEY`（评估范围）不是工厂号** ⇒ 一律用工厂去查（`T001W.BWKEY`）。
 - **物料凭证按系统选表**：新 S/4 用 `NSDM_E_MKPF` / `NSDM_E_MSEG`（代理对象，只有高版本有）；否则用兼容视图 `NSDM_V_*` 或新单表 `MATDOC`。**先用 `DD02L` 看哪个在这套系统里**。
 
 ## 三、状态与日期

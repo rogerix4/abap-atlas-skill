@@ -1,4 +1,4 @@
-# 统一行尾：check.mjs 的 10b 项会拒绝 CRLF
+# 统一行尾（LF、无 BOM）；格式与隐私检查由维护流水线负责
 * text=auto eol=lf
 
 *.md   text eol=lf

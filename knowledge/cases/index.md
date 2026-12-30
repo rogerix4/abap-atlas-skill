@@ -1,7 +1,7 @@
 # 实施案例索引
 
 > 一句话：**案例按「需求名 + 触发词」查；每篇只记背景、落点、时序、踩坑与证据，通用规则回 `knowledge/build/enhancement.md`。**
-> 写新案例照本文 §骨架；卡片入口 → `cards/abap-enhancement/SKILL.md` §7。
+> 写新案例照本文 §骨架；卡片入口 → `cards/abap-enhancement/card.md` §7。
 
 ## 案例清单
 

@@ -13,7 +13,7 @@
 ![knowledge](https://img.shields.io/badge/knowledge-55-blue?style=flat-square)
 ![License](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-orange?style=flat-square)
 
-**[快速开始](#2-快速开始) · [一次对话](#4-一次对话怎么配合) · [命中与路由](#5-命中与路由) · [多 AI 客户端](#7-多-ai-客户端) · [文档](#11-文档) · [许可](#13-许可)**
+**[快速开始](#2-快速开始) · [一次对话](#4-一次对话怎么配合) · [命中与路由](#5-命中与路由) · [双模式安装](#7-双模式安装) · [文档](#11-文档) · [许可](#13-许可)**
 
 </div>
 
@@ -24,8 +24,8 @@
 > 客户端需要更强约束时按自己的 hook 机制加；没有 MCP 的客户端只少机器拦截这一层，红线、命名流程与任务卡仍在本包。
 
 > [!NOTE]
-> **模型按 `SKILL.md` 的 description 自动命中，也可以选 agent 或输入 `/abap-atlas`；默认不写全局指令文件。**
-> 安装后 skill 的 description 参与自动路由，选中 `abap-atlas` agent 或输入 `/abap-atlas` 也能进入；需要各家的全局指令文件时显式加 `--client`。
+> **全包唯一入口是包根 `SKILL.md`；模型按它的 description 命中，或由 Orca bot 的 `SOUL.md` 指过去。**
+> 安装默认只落一个 skill 根：普通 IDE 用 `.agents/skills/abap-atlas/`（或用户级 `~/.agents/skills/abap-atlas/`）；Orca ADE 落到单个开发 bot `abap-atlas` 的 bot home 的 `skills/abap-atlas/`。
 
 ## 1. 它解决什么问题
 
@@ -46,8 +46,7 @@ channel you have. The pack always owns judgement and process.
 - 确定性规则交给 `abap-atlas` MCP（装了才有）：包 / 对象名白名单、系统模式、SQL 只读、回读校验
 - 本包不带钩子：判断、顺序、验收与入口纪律都在规则、卡片与知识册里
 - 工具用法与报错读法归 MCP：卡片里只写工具名与动作名，不抄参数、返回字段与错误码
-- 多家 AI 客户端：Copilot / Claude Code / Cursor / Codex / Gemini CLI / Windsurf / Aider
-- 一条命令装成一个 skill 目录（默认 `.agents/skills/abap-atlas/`）；`--for copilot` 时另装一个 agent
+- 双安装模式：普通 IDE 默认一个 skill 目录；Orca ADE 一键装进单个开发 bot 的 bot home 并挂 MCP
 
 MCP 能读源码、建对象、激活、传请求，也能拒掉越权写包和未确认的删除。**但 MCP 不知道**：
 
@@ -67,14 +66,16 @@ flowchart TD
   D --> E["abap-atlas doctor 验证策略"]
   A --> F["npm install -g abap-atlas-skill"]
   F --> G{"装到哪"}
-  G -->|"当前项目"| H["仓库根执 abap-atlas-skill install --apply"]
-  G -->|"所有仓库"| I["执 abap-atlas-skill install --user --apply"]
-  G -->|"其他客户端"| J["加 --for copilot / claude<br/>或 --client ..."]
+  G -->|"普通 IDE · 当前项目"| H["abap-atlas-skill install --apply"]
+  G -->|"普通 IDE · 所有仓库"| I["abap-atlas-skill install --user --apply"]
+  G -->|"Orca ADE · 单个开发 bot"| J["abap-atlas-skill install --orca --apply"]
   H --> K["生成 .agents/skills/abap-atlas/"]
   I --> L["生成 ~/.agents/skills/abap-atlas/"]
-  K --> M["重载窗口或新开会话"]
-  L --> M
-  M --> N["选 abap-atlas agent<br/>或输入 /abap-atlas"]
+  J --> M["abap-atlas bot home 的 skills/abap-atlas/<br/>写 SOUL.md / MEMORY.md / abap-atlas MCP"]
+  K --> N["重载窗口或新开会话"]
+  L --> N
+  N --> O["模型按 SKILL.md 的 description 命中本包"]
+  M --> P["bot 读 SOUL.md → skills/abap-atlas/SKILL.md；大任务可用 Orca worker"]
 ```
 
 两条安装线互相独立：先装 MCP 再装 skill 最顺，顺序反过来也能用。
@@ -82,52 +83,53 @@ flowchart TD
 ```powershell
 npm install -g abap-atlas-skill
 cd <你的仓库>
-abap-atlas-skill install --apply                     # 工作区，装到 .agents/skills/abap-atlas（预演去掉 --apply）
-abap-atlas-skill install --user --apply              # 用户级，装到 ~/.agents/skills/abap-atlas（跨仓库）
-abap-atlas-skill install --for copilot,agents --apply         # 再加 VS Code 的 .github/skills 指针与 agent
-abap-atlas-skill install --for claude --apply        # 包体直接装到 Claude Code 的 skill 根
-abap-atlas-skill install --for copilot,claude,agents --apply   # 三家都看到（其余的只放指针）
-abap-atlas-skill doctor                              # 哪些根装了什么
-abap-atlas-skill uninstall --apply                   # 只删哈希对得上的，你改过的留着
+abap-atlas-skill install --apply            # 工作区，装到 .agents/skills/abap-atlas（预演去掉 --apply）
+abap-atlas-skill install --user --apply     # 用户级，装到 ~/.agents/skills/abap-atlas（跨仓库）
+abap-atlas-skill install --orca --apply     # Orca ADE：装到单开发 bot abap-atlas 的 bot home
+abap-atlas-skill install --orca --skills-only --bot <名称> --apply  # 只给指定 bot 装 skill 包体与 manifest
+abap-atlas-skill install --orca --force-soul --apply  # 覆盖 Orca 初始/保留的 SOUL（先备份，MEMORY 不动）
+abap-atlas-skill doctor                     # 安装记录与完整性
+abap-atlas-skill doctor --orca              # Orca：单开发 bot 的 skill / 模板 / MCP / 配置
+abap-atlas-skill uninstall --apply          # 只删哈希对得上的，你改过的留着
 ```
+
+Orca ADE 模式默认只针对单个开发 bot `abap-atlas`；传 `--bot <名称>` 只针对该单 bot（名称缺失时按该名字给出创建指引）。大任务或并行任务由它用 Orca worker（`orca orchestration worker-start ...`）按需协助，没有常驻协作 bot；Bots 文件夹与群聊由 owner 在 Orca UI 管理（单 bot 归属即可），`install --orca` 只写 bot home 文件 / MCP / 设置，不创建或修改文件夹、群聊或成员关系。`--skills-only` 只写 skill 包体与 manifest，跳过 SOUL / MEMORY / MCP（给 release 等外部控制面维护 SOUL / MEMORY 的 bot 用）。目标 bot 必须已存在（当前 Orca CLI 不能在无头方式下建 bot）：缺失时打印单个 Create bot 指引与 `orca bot create` 卡片命令、写 0 个文件并非零退出。完整步骤、参数与 FAQ 见 `docs/USAGE.md`。
 
 ## 3. 装完得到什么
 
 ```text
-<仓库>/.agents/skills/abap-atlas/          ← 唯一的 skill 目录，包体全在里面（默认根）
-  SKILL.md                              入口：路由到块地图与卡片
-  cards/<名>/SKILL.md                   21 张任务卡
+<仓库>/.agents/skills/abap-atlas/          ← 普通 IDE 唯一安装根（默认）
+  SKILL.md                              唯一入口：路由到块地图与卡片
+  cards/<名>/card.md                    21 张任务卡
   knowledge/ contracts/ templates/ config/ tools/
   VERSION  .manifest.json               安装记录（哈希表，卸载与 doctor 按它走）
 ```
 
-用户级把 skill 目录落到 `~/.agents/skills/abap-atlas/`。`--for` 里含 `copilot` 时另写一个 agent（工作区 `<仓库>/.github/agents/abap-atlas.agent.md`，用户级 VS Code 的 user prompts 目录）—— 选中它才会用本包。
+用户级把 skill 目录落到 `~/.agents/skills/abap-atlas/`。Orca ADE 模式落到单个开发 bot `abap-atlas` 的 `<bot home>/skills/abap-atlas/`，并在该 bot home 按条件写 `SOUL.md` / `MEMORY.md`；`orca/` 下的 `SOUL.md` 与 `MEMORY.md` 模板不进普通 skill 包体，只给安装器用。
 
 ## 4. 一次对话怎么配合
 
 ```mermaid
 sequenceDiagram
   actor U as 用户
-  participant C as AI 客户端
-  participant A as abap-atlas agent
+  participant C as AI 客户端或 Orca bot
   participant S as skill 包
   participant M as abap-atlas MCP
   participant SAP as SAP ADT
 
-  U->>C: skill 自动命中，或选 abap-atlas agent / 输入 /abap-atlas
-  C->>A: 加载 agent 指令
-  A->>S: SKILL.md → 块地图 → 命中任务卡
-  A->>S: 按卡片 §7 读必读知识册
-  A->>M: adt_system_list / adt_help / adt_catalog_search
-  M-->>A: 系统策略、工具目录、参数 schema
-  A->>M: adt_object_bundle / adt_object_create / adt_object_write
+  U->>C: skill 自动命中，或 Orca bot 读 SOUL.md 进入
+  C->>S: SKILL.md → 块地图 → 命中任务卡
+  C->>S: 按卡片 §7 读必读知识册
+  C->>M: adt_system_list / adt_help / adt_catalog_search
+  M-->>C: 系统策略、工具目录、参数 schema
+  C->>M: adt_object_bundle / adt_object_create / adt_object_write
   M->>SAP: ADT REST 请求
   SAP-->>M: 系统响应
-  M-->>A: 回包与回读证据
-  A->>M: adt_object_check → adt_object_activate → adt_object_read
-  M-->>A: 激活与 active 版回读
-  A->>S: 按 deliver / habits 整理产物
-  A-->>U: 结论 + 已验 / 未验 + 证据
+  M-->>C: 回包与回读证据
+  C->>M: adt_object_check → adt_object_activate → adt_object_read
+  M-->>C: 激活与 active 版回读
+  C->>S: 按 deliver / habits 整理产物
+  C-->>U: 结论 + 已验 / 未验 + 证据
 ```
 
 ## 5. 命中与路由
@@ -135,18 +137,16 @@ sequenceDiagram
 ```mermaid
 flowchart TD
   U["用户消息"] --> T{"触发入口"}
-  T -->|"skill 按 description 自动命中"| E["加载入口指令 / SKILL.md"]
-  T -->|"选中 abap-atlas agent"| E
-  T -->|"手动输入 /abap-atlas"| E
-  T -.->|"可选：--client 安装的全局指令文件"| E
+  T -->|"普通 IDE：模型按 skill description 自动命中"| E["加载包根 SKILL.md"]
+  T -->|"Orca bot：读自己的 SOUL.md，指到 skills/abap-atlas/SKILL.md"| E
   T -->|"都没有"| N["普通会话：不加载本包<br/>直接调用 MCP 工具不受任务卡 / 红线约束"]
 
   E --> S{"范围是 ABAP / CDS / RAP 后端？"}
   S -->|"否：Fiori / UI5 前端"| OUT["说明范围，不硬做"]
   S -->|"是"| R{"请求类型"}
 
-  R -->|"读 FS / 业务逻辑翻译"| F["直连 cards/fs-intake/SKILL.md"]
-  R -->|"只出技术方案"| D["直连 cards/abap-tech-design/SKILL.md"]
+  R -->|"读 FS / 业务逻辑翻译"| F["直连 cards/fs-intake/card.md"]
+  R -->|"只出技术方案"| D["直连 cards/abap-tech-design/card.md"]
   R -->|"工具怎么调 / 报错怎么读"| H["adt_help 工具自身说明"]
   R -->|"被拒后的判断 / 通道纪律"| A["knowledge/route/atlas.md"]
   R -->|"ABAP 程序 / 类 / DDIC / 报表 / 增强 / 接口 / 文件 / 排错 / 交付 / 单测 / 审查 / 性能 / 迁移"| BA["knowledge/blocks/abap.md"]
@@ -173,12 +173,11 @@ flowchart TD
   V -.->|"§6 走不通"| FB["停 / 问 / 换路<br/>description 点名兄弟卡时转卡"]
 ```
 
-- `SKILL.md` 的 description 参与自动路由：模型按它命中本包；选中 agent 或手动 `/abap-atlas` 也能进入。
-- `--client` 是可选全局入口：`copilot` / `claude` / `cursor` / `agents-md` / `gemini-md` / `windsurf` / `aider` 会写各家的全局指令文件，内容与入口同源，装了就在每个会话生效，不依赖自动命中；默认安装不写这些文件。
+- `SKILL.md` 的 description 参与自动路由：模型按它命中本包；Orca 单个开发 bot 由自己的 `SOUL.md` 指到 bot home 里的 `skills/abap-atlas/SKILL.md`，大任务 / 并行任务用 Orca worker 按需协助。
 - 块地图只给候选卡，真正命中靠每张卡的 `description`；`fs-intake` 与 `abap-tech-design` 从入口直连，`cards/index.json` 是生成物，不参与路由。
-- 没命中本包、也没装 `--client` 全局入口的对话不加载本包；普通会话里直接调 MCP 工具不受任务卡与红线约束。
+- 没命中本包的对话不加载本包；普通会话里直接调 MCP 工具不受任务卡与红线约束。
 - 只有在 skill 流程里才会按任务卡调用 `adt_*` 工具；会话里没有 MCP 时走无 MCP 分支。
-- 安装、调用时序、触发边界与各客户端的接法见 `docs/USAGE.md`；两仓的联动与契约检查见 `docs/DESIGN.md` §十一。
+- 安装、调用时序、触发边界与 Orca ADE 的接法见 `docs/USAGE.md`；两仓的联动与契约检查见 `docs/DESIGN.md` §十一。
 
 ## 6. 与 abap-atlas 的关系
 
@@ -197,36 +196,34 @@ flowchart LR
 Contract: server `abap-atlas` · tool prefix `adt_` · compatible with `>=1.0.0 <2.0.0`
 <!-- abap-atlas:contract:end -->
 
-## 7. 多 AI 客户端
+## 7. 双模式安装
 
-skill 的格式是通用的（`<根>/<名字>/SKILL.md` + 一份 description），所以同一份包能直接被每家客户端读到。
-`--for` 选**哪些根**（可多写，默认 `agents`）：**第一个放全量包体，其余各家放一个指向它的 `SKILL.md`**
-—— 一份包体多处引用，不会四份拷贝走神。
+**普通 IDE（默认）**：唯一安装根是工作区 `.agents/skills/abap-atlas/`（`--user` 为 `~/.agents/skills/abap-atlas/`）。
+不写各客户端专属的 skill 根，也不写 agent 文件或全局指令文件；`--target` 与 `--user` 互斥。
 
-| 客户端 | 工作区根 | 用户级根 |
-|---|---|---|
-| 通用 `.agents` 约定（默认） | `.agents/skills/` | `~/.agents/skills/` |
-| GitHub Copilot / VS Code | `.github/skills/` | `~/.copilot/skills/` |
-| Claude Code | `.claude/skills/` | `~/.claude/skills/`（或 `CLAUDE_CONFIG_DIR`） |
+- 默认预演：不加 `--apply` 只打印计划，不落盘。
+- 冲突策略：内容相同跳过；未改过的旧版升级；本地改过的保留并在输出里列出（`--force` 才先备份成 `<文件名>.<时间戳>.bak` 再覆盖）；外来同名文件默认不动。
+- 旧版迁移：工作区 `.github/skills/`、`.claude/skills/`、用户级 `~/.copilot/skills/`、`~/.claude/skills/`、`~/.agents/skills/` 里的旧安装按旧 manifest 哈希清理（哈希一致才删，改过的保留并提示）；旧标记块与旧 agent 指针文件只在哈希一致时移除；兼容旧 manifest 的 `skillRoot` 与真实包体目录漂移的场景。
+- `--json`：stdout 只有结构化 JSON（步骤、计划、结果），不输出凭据。
 
-agent 只在 `--for` 里含 `copilot` 时一起装（选它才会用本包）；其他客户端用 skill 自己。
+**Orca ADE**：`abap-atlas-skill install --orca --apply` 把同一份包体装到单个开发 bot `abap-atlas` 的 bot home 的 `skills/abap-atlas/`；传 `--bot <名称>` 只针对该单个 bot。
 
-默认**不**写 `copilot-instructions.md` / `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` / `.cursor/rules` /
-`.windsurf/rules` / `CONVENTIONS.md`：那些文件一装就全局生效，会把本包带进每一个会话。要它们加 `--client`：
+- **单开发 bot**：`abap-atlas` 按技能包处理 ABAP / CDS / RAP 后端全部阶段（FS / intake、技术设计、建改对象、报表、增强、接口、dynpro、文件读写、迁移、性能、排错、查数、单测、审查与交付）。
+- **按需 worker**：大任务或并行任务由它用 Orca worker（`orca orchestration worker-start ...`）按需协助，没有常驻协作 bot；worker 交回的结论、证据与未验项由该 bot 复核后交付。
+- **文件夹与群聊**：Bots 文件夹与群聊由 owner 在 Orca UI 管理（单 bot 归属即可）；`install --orca` 只写 bot home 文件 / MCP / 设置，不创建或修改文件夹、群聊或成员关系。
+- bot 缺失时不写任何文件：打印单个 Create bot 指引与 `orca bot create --offer ...` 卡片命令，非零退出；不尝试无头创建 bot。
+- 按 `orca bot list --json` 的 bot id 扫描 `%USERPROFILE%\.orca\bots\` 下的 `bot.json` 定位真实 bot home（兼容 `-2` 目录名），找不到再回退同名目录。
+- 写 `SOUL.md`（模板 `orca/SOUL.md`）与 `MEMORY.md`（种子 `orca/MEMORY.md`）：`SOUL.md` 仅在不存在 / 为空 / 等于上次安装模板时写，用户改过的保留并提示；`MEMORY.md` 仅在不存在 / 为空 / 模板头时写种子。不写 `bot.json`、`AGENTS.md`、`CLAUDE.md`。
+- 写 `.manifest.json`（记录 `botId` / `botName` / `botRole` / `mode` / `mcp` 与文件哈希）；MCP 检查 `orca bot tools --bot <name> --json` 的 `own`，已有 `abap-atlas` 跳过，否则 `orca bot tools add --source "<命令>" --name abap-atlas --bot <name> --json`。命令优先 `--mcp-command`，其次本机可发现的 `abap-atlas`（PATH / `ABAP_ATLAS_HOME` / 同级目录），最后 `npx -y abap-atlas --config <配置文件路径>`。
+- `--sap-config` 默认候选 `~/.abap-atlas/config.jsonc`、`./abap-atlas.config.jsonc`，只检查存在性，不读取或打印内容；缺失给警告，`--require-sap-config` 时直接失败且零写入。
+- MCP 添加失败时保留已写入的 skill / SOUL / MEMORY，最终非零退出，并打印手工命令与 Bot settings › Tools 打开 host MCP 的备选。
+- 默认不改 bot 设置与 code-work；只有显式传 `--agent` 才调用 `orca bot set`。
+- `--skills-only`：只写 skill 包体与 manifest，跳过 SOUL / MEMORY / MCP / 配置检查与 bot 设置；manifest 记 `skillsOnly: true` 并保留上次的 `soulHash` / `memoryHash` / `mcp` 记录；可与 `--bot <名称>` 配合，给 SOUL / MEMORY 由外部控制面维护的 bot（例如 release 角色 bot）装 skill。
+- `--force-soul`：仅 `install --orca`，目标 bot 的 `SOUL.md` 即使判定为 preserved 也覆盖为 bot 模板（用于刷新单 bot SOUL），写前把旧 SOUL 备份成 `<文件名>.<时间戳>.bak` 并记入结果；`MEMORY.md` 仍保护不覆盖；预演显示将覆盖并给 warning；与 `--skills-only` 互斥。
+- `uninstall --orca --apply` 只删 manifest 哈希一致的 skill 文件；manifest 记录 MCP 由安装器添加时才 `orca bot tools rm abap-atlas --bot <name> --json`；SOUL / MEMORY 与 bot 目录默认保留。
+- `doctor --orca` 检查该 bot 的 manifest、完整性、卡片数、入口、bot skill、SOUL / MEMORY、MCP `own` 或 host 状态、配置文件存在性，缺失 bot 列入 `pending` 并给创建命令；不输出敏感内容。
 
-| `--client` | 写什么 |
-|---|---|
-| `copilot` | `.github/copilot-instructions.md` |
-| `claude` | `CLAUDE.md`（标记块） |
-| `cursor` | `.cursor/rules/abap-atlas.mdc` |
-| `agents-md` | `AGENTS.md`（标记块） |
-| `gemini-md` | `GEMINI.md`（标记块） |
-| `windsurf` | `.windsurf/rules/abap-atlas.md`（`trigger: always_on`） |
-| `aider` | `CONVENTIONS.md`（标记块） |
-
-四个标记块入口（claude / agents / gemini / aider）写的是同一段文字，改一处就是改四处（`check.mjs` 会校）。
-
-**拦截由 abap-atlas MCP 与包内脚本（lint / naming）提供，本包不带平台钩子**：没有 MCP 的客户端只少 MCP 这一层，红线、命名流程、任务卡全都在，靠模型自己遵守。
+完整参数、创建 bot 引导、迁移与 FAQ 见 `docs/USAGE.md`。
 
 ## 8. 七条红线与写法
 
@@ -273,21 +270,21 @@ npm test    # lint / CLI / 生成物同步（index + 块地图路由）/ 结构 
 
 | 脚本 | 证明什么 |
 |---|---|
-| `tools/check.mjs` | 引用无死链、工具 id 真的存在、无占位名、无隐私泄漏 |
+| `tools/check.mjs` | 引用与 `§` 节号无死链、工具 id 真的存在、无占位名、单入口与卡片命名；内容 / 结构 / 契约检查在本仓，格式与隐私检查由维护流水线负责 |
 | `tools/lint.test.mjs` | ABAP 源码判据本身是对的 |
-| `tools/cli.test.mjs` | 装在临时沙箱里：十七个用例覆盖安装 / 重装 / 升级 / 卸载 / 多家 skill 根 / 旧版迁移 |
+| `tools/cli.test.mjs` | 临时沙箱覆盖普通模式（`.agents` / `--user` / 预演 / 幂等 / 冲突 / `--force` 备份 / 旧版迁移 / 卸载）与 Orca 单开发 bot 模式（mock `orca`、默认目标 `abap-atlas`、不碰真实 `~/.orca` 与 `~/.agents`） |
 | `tools/check-private.mjs` | 清空私有层后全绿 |
 
-`cli.test.mjs` 不开你的家目录：`COPILOT_HOME` / `CLAUDE_CONFIG_DIR` 全指到临时目录，跑完就删。
-它覆盖的行为：预演不落盘、只装 skill 目录 + agent、重装幂等、外来同名文件不动、`--force` 先备份、
-本地改过的文件重装与卸载都保留、标记块只摘块、`--for` 三家根（包体 + 指针）、
-`--for claude`、`--user --for claude`、旧版摊开式安装按哈希清理。
+`cli.test.mjs` 把 `USERPROFILE` / `HOME` / `COPILOT_HOME` / `CLAUDE_CONFIG_DIR` 与 mock `orca` 全部指到临时沙箱，跑完就删。
+Orca 用例覆盖：默认单开发 bot `abap-atlas` 安装、bot 缺失零写入失败、重复安装幂等、MCP 已存在跳过、MCP 添加失败降级、`doctor --orca`、`uninstall --orca` 只删自加项、`--bot <自定义名>` 单目标、`--skills-only` 只写 skill 包体、`--force-soul` 覆盖与备份，以及单 bot 兼容用例（按 id 定位 `-2` 目录、SOUL / MEMORY 规则、`--agent`、`--require-sap-config`）。
+
+内容 / 结构 / 契约检查在本仓；格式（LF / BOM）与隐私检查由维护流水线负责（不在本仓阻断）。
 
 ## 11. 文档
 
 | 文件 | 内容 |
 |---|---|
-| `docs/USAGE.md` | 工作区 / 用户级安装、验、日常、卸载、各客户端入口 |
+| `docs/USAGE.md` | 双模式安装：普通 IDE + Orca ADE（单开发 bot）、创建 bot 引导、参数、迁移、卸载、FAQ |
 | `docs/DESIGN.md` | 与 MCP 的边界、三层结构、卡片 / 册子、命名、自检、体量与评测 |
 | `docs/PRIVATE-CONFIG.md` | 私有层怎么盖命名规则 |
 | `CHANGELOG.md` | 版本变更记录 |

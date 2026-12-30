@@ -11,7 +11,7 @@
 | `SUM` / 聚合看起来没有负号 | `knowledge/verify/query.md` | 判正负用 `WHERE 字段 < 0` 数行数 |
 | 不报错但少行 / 金额差一点 / 条件不生效 | `knowledge/verify/silent-flow.md` · `knowledge/verify/silent-itab.md` · `knowledge/verify/silent-value.md` | 先列可推翻假设，再按证据链取证 |
 | 删除后未激活清单仍有一行 | `knowledge/verify/atlas-evidence.md` | 删除判据用权威读 404/空与目录表；DDIC 删除残留不算 |
-| 激活回包成功但工具说激活没执行 / 激活了 active 还是旧内容 | `cards/abap-object-edit/SKILL.md` §6 · `knowledge/verify/atlas-evidence.md` | 激活没执行 ≠ 成功；工具自己会给两版比对（两版相同 ⇒ 这次写入没带来改动；两版不同 ⇒ 改动只在非激活版）；**先看回包里的 `recovered` / `recovery`**：`recovered: true` ⇒ 工具已用工作台那条路把正文激活，直接继续；`recovery.cleared: false` ⇒ 两条路都没清掉，读 `recovery.steps[0].answer`（工作台的 `sySubrc` 与 messages），再请用户在 SE38 新开的编辑器里按一次激活（旧编辑器会把旧版写回） |
+| 激活回包成功但工具说激活没执行 / 激活了 active 还是旧内容 | `cards/abap-object-edit/card.md` §6 · `knowledge/verify/atlas-evidence.md` | 激活没执行 ≠ 成功；工具自己会给两版比对（两版相同 ⇒ 这次写入没带来改动；两版不同 ⇒ 改动只在非激活版）；**先看回包是否说已自动恢复**：说已恢复（工具已用工作台那条路把正文激活）⇒ 直接继续；说没清掉 ⇒ 读回包给的恢复步骤与工作台答复，再请用户在 SE38 新开的编辑器里按一次激活（旧编辑器会把旧版写回） |
 | 传输请求报对象已在别的请求 / 请求锁定 | `knowledge/intake/dev-process.md` | 认领已有请求；属主不是本轮用户先问；释放不可逆 |
 | 目标系统是 ABAP Cloud，却要写经典报表 / 屏幕 / 直接 SELECT | `knowledge/intake/platform-gate.md` | 先判语言版本与 Clean Core 层级；改走 CDS / RAP / 分析 / released API |
 | ATC / ABAP Unit 没跑、空结果、执行被禁 | `knowledge/verify/quality-gates.md` · `knowledge/verify/unit-test.md` | 认运行回包与结果；环境限制写未验，不写成通过 |
@@ -30,3 +30,17 @@
 | tcode 查不到程序 / 同功能在另一系统的 tcode | `knowledge/route/atlas.md` §四 | tcode 不是仓库对象：`TSTC`（`PGMNA`）· `TSTCT`（按 `TTEXT` 搜）；用户给的映射先核对 |
 | 查表报 `Unknown column name` | `knowledge/route/atlas.md` §四 | 先读表结构（`DD03L` / 字段预览）再写 SELECT |
 | 权限 / DCL 不生效 | `knowledge/build/access-control.md` · `knowledge/verify/quality-gates.md` | 注解只声明意图；配 DCL 并用无权限用户验 |
+| 内表为空时 `FOR ALL ENTRIES` 反而取回全表 | `knowledge/build/sql.md` · `knowledge/build/performance.md` | 驱动集先判空；能用 `WITH` + CTE 就用它（空驱动集 ⇒ 结果为空） |
+| 取数 `INTO` 结构列序错位 / 激活全绿但数据错位 | `knowledge/build/sql.md` · `knowledge/verify/silent-value.md` | 按位置赋值；列序对齐，或用 `INTO TABLE @DATA(...)` 由选择列定型 |
+| ALV 按钮不出现 / 事件没反应 / 改配置不生效 | `knowledge/build/alv-salv.md` · `knowledge/build/alv-common.md` | 单 ALV 不传容器；配置全在 `display( )` 之前；CUA 状态与功能码先读回 |
+| 屏幕字段空 / `MODULE` not found / `SET PF-STATUS` 无效果 | `knowledge/build/dynpro.md` · `knowledge/build/selection-screen.md` | 字段名与全局字段一致；模块名一致；GUI 状态真实存在 |
+| BAPI 返回成功但单据不存在 / `sy-subrc = 0` 但业务报错 | `knowledge/build/bapi-rfc.md` | 逐条看 `BAPIRET2`；成功才 `BAPI_TRANSACTION_COMMIT`，失败回滚 |
+| `SUBMIT` 后面的代码不执行 / 拿不到返回值 / 列表截留失败 | `knowledge/build/program-call.md` | 带 `AND RETURN`；回传只靠内存或 `EXPORTING LIST TO MEMORY` |
+| BDC 跑到一半停住 / 批量录屏没反应 | `knowledge/build/batch-bdc.md` | `MODE` 用 `N` 或 `E`；逐条看 `MESSAGES INTO`；大批量走会话方式 |
+| 慢但 trace 找不到热点 / 改完说不清变快没有 | `knowledge/build/performance.md` · `knowledge/verify/proof-protocol.md` | 先取改前基线；同一入口同一指标复测；分报 DB 与 ABAP 时间 |
+| 打印报 `SSFCOMPOSER/010` 等 / 后台无输出 | `knowledge/build/print.md` | 缺省设备在用户主数据；取 OTF 不传设备；后台走 spool |
+| 单据 / 主数据取数行数翻倍或串行 | `knowledge/domain/documents.md` · `knowledge/domain/master-data.md` | 键与字段先查 `DD03L`；少一个组织键就重复行；抬头行数 ≠ 项目行数 |
+| 删了对象搜索里还看得到 / 目录行删不掉 | `knowledge/deliver/deliver.md` · `knowledge/verify/atlas-evidence.md` | 删除判据是权威读 404/空；仍在未释放请求里的目录行按请求状态判 |
+| 建壳即 active / 类主源码为空 / 测试类补不了 | `cards/abap-object-build/card.md` §3 · §6 | 建时一并给源码；测试类只在创建时带 `testclasses`；`$TMP` 空壳收工前删 |
+| 激活回包成功却没有活跃版 / 搜索帮助建了不生效 | `cards/abap-object-build/card.md` §6 | 个别激活器只点头不产出；判据换成权威读活跃版，做前先声明这一限 |
+| 接口 / BAPI / BDT / 批量导入改完没有运行验证 | `knowledge/intake/dev-process.md` · `knowledge/verify/atlas-evidence.md` | 补接口语义证据与一次运行验证；不能运行写「未验 + 原因」 |

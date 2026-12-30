@@ -4,6 +4,46 @@ Notable changes to this package, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.6] - 2026-12-30
+
+### Changed
+
+- **Breaking: single, IDE-agnostic install root.** `install` now writes only `<target>/.agents/skills/abap-atlas/`
+  (or `~/.agents/skills/abap-atlas/` with `--user`). The `--for` / `--client` options, the `entry/` global
+  instruction blocks, the Copilot / VS Code `agents/abap-atlas.agent.md` installer and the shim / multi-root
+  behavior are removed. Legacy installs migrate by manifest hash; locally modified files are kept and reported.
+- **Breaking: task cards renamed** from `cards/<name>/SKILL.md` to `cards/<name>/card.md`, so skill scanners
+  (including Orca) no longer list all 21 cards as standalone skills; internal references and generators updated.
+- `SKILL.md` slimmed to 37 lines with a symptom-index route; duplicate mode instructions across the 21 cards
+  collapsed to the single source in `knowledge/route/modes.md`, and repeated transport / RAP guidance deduplicated
+  while keeping every card independently executable.
+- `knowledge/gotchas/index.md` expanded from 25 to 38 entries covering card failure modes; markdown tables,
+  bullet lines and multi-statement code lines fixed; `templates/abap/report.prog.abap` aligned with the current
+  ALV/subroutine/type guidance.
+- `tools/check.mjs` now validates `file §N` section references (check 24) and rejects leaked tool response field
+  names; `contracts/20-writing.md` documents the exception for measured/pinned criteria keys; eval case 25 renamed
+  to `multi-change-activation` and aligned with the step-by-step activation rules.
+- `install`, `doctor` and `list` support `--json`; orphan Orca-only options are rejected instead of silently
+  ignored; `package.json` keywords and `.github/workflows/contract.yml` chmod target corrected.
+- Docs (`README.md`, `docs/USAGE.md`, `docs/DESIGN.md`, `CONTRIBUTING.md`, `contracts/20-writing.md`) rewritten
+  for the two supported modes; repository `AGENTS.md` added and `.github/copilot-instructions.md` removed.
+
+### Added
+
+- **Orca ADE mode (one main bot + four sub-bots):** `abap-atlas-skill install --orca [--bot <name>] [--apply]`
+  manages the main bot `abap-atlas` plus sub-bots `abap-atlas-abap`, `abap-atlas-cds`, `abap-atlas-rap` and
+  `abap-atlas-verify`. Each bot gets the skill package in `<botHome>/skills/abap-atlas/`, its role `SOUL.md`
+  template and `MEMORY.md` seed (user-edited files preserved; `--force-soul` overwrites an offer-generated SOUL
+  with a backup), and the `abap-atlas` MCP server registered with `orca bot tools add` (idempotent; recorded in
+  each bot's manifest). `--skills-only` installs just the payload (for external role bots that keep their own
+  SOUL/MEMORY), `--bot <name>` targets one bot, and missing sub-bots are reported with creation guidance
+  (`orca bot create --offer ...`) while installed bots still proceed. Creating bots once remains an owner action
+  in Orca; `install --orca` supports `--sap-config`, `--mcp-command` and `--require-sap-config` (the config file
+  is checked for existence only; credentials are never read or printed), and is paired with `doctor --orca` and
+  `uninstall --orca`. Documentation and bot role templates describe the current Orca sidebar organization:
+  the five bots live in the `abap-atlas` Bots folder and the top-level `abap-atlas` team group chat is the
+  shared room managed by the owner in Orca UI; installers never create or modify folders or group chats.
+
 ## [Unreleased]
 
 ### Changed

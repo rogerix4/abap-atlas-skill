@@ -13,7 +13,7 @@ block: cds
 
 ## 2. 开工前三个事实
 
-> 变更/交付类任务：这三行先写出来（事实 / 来源 / 缺了会怎样），写不出就停下来问。只读/设计类任务：先自行核对这三项，缺关键项再问，不要为格式而输出（→ `knowledge/route/modes.md`）。
+> 模式口径见 `knowledge/route/modes.md`：变更/交付先写出这三行（写不出就停）；只读/设计先核对、缺关键项再问，不为格式输出。
 
 | 事实 | 从哪来 | 缺了会怎样 |
 |---|---|---|
@@ -21,7 +21,7 @@ block: cds
 | **名字与包** | `naming.patterns.DDLS` + 查重 + 用户确认 | 视图**建成不能改名**，只能删了重建 |
 | **形态** | `define view entity`（优先；老 release 不支持）还是经典 `define view` | 经典形态必须给 `@AbapCatalog.sqlViewName`；不支持实体时先问需求 |
 
-> 名字对齐：经典视图的 SQL 视图名（`@AbapCatalog.sqlViewName`）可直接作为名字传给 `adt_object_read` / `adt_object_meta`，工具会在同一次调用里映射到 CDS 视图（`DDLS`）并在回包给 `typeNote`；视图有/无 DDL 源都不需要先猜类型。
+> 名字对齐：经典视图的 SQL 视图名（`@AbapCatalog.sqlViewName`）可直接作为名字传给 `adt_object_read` / `adt_object_meta`，工具会在同一次调用里映射到 CDS 视图（`DDLS`）并在回包注明解析到的类型；视图有/无 DDL 源都不需要先猜类型。
 
 ## 3. 步骤（变更/交付按序，不跳步）
 

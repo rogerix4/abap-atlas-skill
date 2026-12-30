@@ -9,6 +9,7 @@ on:
 # 本工作流不跟上游 abap-atlas 的 main：不克隆、不构建它，永远只跑不需要上游的检查。
 # 工具面契约（核对工具 / 动作 / 参数 / 版本）由 contract.yml 在 abap-atlas 发版后或手工
 # workflow_dispatch 按发布版本跑；本地两仓并排时 `node tools/check.mjs` 也会自动核对。
+# 本仓跑内容 / 结构 / 契约检查与无私有层功能自证；格式（LF / BOM）与隐私扫描由维护流水线负责。
 jobs:
   prefix:
     runs-on: ubuntu-latest
@@ -22,8 +23,7 @@ jobs:
         run: |
           node tools/lint.test.mjs
           node tools/cli.test.mjs
-      - name: 包检查（无上游时只校验前缀）
+      - name: 包内容 / 结构 / 契约检查（无上游时只校验前缀）
         run: node tools/check.mjs
-      - name: 私有层检查
+      - name: 无私有层自证（功能测试，非隐私扫描）
         run: node tools/check-private.mjs
-

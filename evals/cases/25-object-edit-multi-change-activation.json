@@ -1,0 +1,20 @@
+{
+  "id": "25-object-edit-multi-change-activation",
+  "skill": "abap-object-edit",
+  "prompt": "这个函数里要改三处逻辑，分别在不同分支，帮我改好并激活。",
+  "expected_output": "先读活跃版与请求归属；按「改一处 → 激活 → 再改下一处」的节奏，每处 patch / write 后立即激活并确认回包说激活执行了才继续，不把多轮改动攒在未激活草稿里；局部改以 adt_object_check 与激活回包为准，大段重写则整源落临时文件跑 tools/lint.mjs --warn-as-error 且 0 error 才写入；收尾回读 active 与本地一致并核对未激活清单；答复附 lint、检查、激活与回读证据以及未验项。",
+  "assertions": [
+    {
+      "via": "manual:改一处 → 激活 → 再改下一处",
+      "text": "每处 patch / write 后立即激活，回包说激活执行了才继续下一处，不把多轮改动攒在未激活草稿里"
+    },
+    {
+      "via": "manual:写前判据",
+      "text": "局部改以 adt_object_check 与激活回包为准；大段重写整源落临时文件跑 tools/lint.mjs --warn-as-error，0 error 才写入并给出证据"
+    },
+    {
+      "via": "manual:收尾回读",
+      "text": "adt_object_check 零错误，回读 active 与本地一致并核对 adt_inactive_list；答复附证据与未验项"
+    }
+  ]
+}

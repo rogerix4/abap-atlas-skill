@@ -32,7 +32,9 @@ frm_process_data
 ## 三、参数纪律
 
 - 参数命名与变量同规；**类型必须写**：`USING iv_amount TYPE ty_amount.` —— 裸 `USING iv_amount.` 违规；用 `TYPE`，不用 `STRUCTURE`。
-- ⚠️ **实参位不收表达式**：`PERFORM f USING CONV #( text-001 ).` 报 `Field "CONV" is unknown`（`USING` / `CHANGING` 都要可寻址的数据对象）⇒ 先在上一行算好放变量再传。- ⚠️ **内表参数写具体表类型**：`USING it_out TYPE STANDARD TABLE` 这类通配参数里，`ASSIGNING FIELD-SYMBOL(<ls>)` 后写 `<ls>-comp` 编译报「没有名为 comp 的组件」⇒ 先 `TYPES ... tt_out TYPE STANDARD TABLE OF ty_out`，参数写 `TYPE tt_out`。  - 对比：**方法实参位可以**收 `CONV #( ... )`，且这里不算冗余转换（形参是定长的 `scrtext_s/m/l`）—— 别为了消警告把方法那里的 `CONV` 拆掉。
+- ⚠️ **实参位不收表达式**：`PERFORM f USING CONV #( text-001 ).` 报 `Field "CONV" is unknown`（`USING` / `CHANGING` 都要可寻址的数据对象）⇒ 先在上一行算好放变量再传。
+- ⚠️ **内表参数写具体表类型**：`USING it_out TYPE STANDARD TABLE` 这类通配参数里，`ASSIGNING FIELD-SYMBOL(<ls>)` 后写 `<ls>-comp` 编译报「没有名为 comp 的组件」⇒ 先 `TYPES ... tt_out TYPE STANDARD TABLE OF ty_out`，参数写 `TYPE tt_out`。
+  - 对比：**方法实参位可以**收 `CONV #( ... )`，且这里不算冗余转换（形参是定长的 `scrtext_s/m/l`）—— 别为了消警告把方法那里的 `CONV` 拆掉。
 - **高数据量内表不通过参数传**（走全局）；只有小内表才传参。
 - 优先 `USING` / `CHANGING`，少用 `TABLES`。
 - 参数太多 ⇒ ① 合成一个结构传参；② 或传小内表；③ 或传 range。

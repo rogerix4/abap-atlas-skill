@@ -36,7 +36,7 @@ export function loadCards(pack = PACK) {
   const cards = new Map();
   for (const entry of fs.readdirSync(cardsDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
-    const file = path.join(cardsDir, entry.name, "SKILL.md");
+    const file = path.join(cardsDir, entry.name, "card.md");
     if (!fs.existsSync(file)) continue;
     const fm = parseFrontmatter(readText(file));
     if (!fm.data?.name) continue;

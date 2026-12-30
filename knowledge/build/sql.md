@@ -63,7 +63,9 @@ WITH +cte_data AS ( SELECT DISTINCT a~matnr FROM @gt_items AS a WHERE a~matnr <>
 - ⚠️ **行数语义要对齐**：`FOR ALL ENTRIES` 的结果等同 `DISTINCT`，JOIN **不等同** ⇒ 去重必须在**驱动集那一侧**做完，否则重复键会把结果放大（实测：同一份含两条重复键的驱动集，`FOR ALL ENTRIES` 返 1 行，`INNER JOIN @lt` 返 2 行）。内表作 JOIN 伙伴时，驱动集的主键声明会被忽略（编译警告 `The primary key of "LT_DRV" is ignored …`）。
 - ⚠️ **驱动集必须是不带表头行的内表**（带表头行报 `Tables with headers are not allowed.`）。
 - ⚠️ 取键的 `WHERE` 只排除「本不该参与匹配」的空键；字段本身允许空值时**不要**加条件 —— 加了就静默少数据。
-- ⚠️ **版本门槛**：`WITH` + 内表作 JOIN 表只在较新版本支持（不背版本号）。做法是**写下去让语法检查与 ATC 判**；目标系统不支持时，取键那一步回到老写法（驱动集转 range，或 `FOR ALL ENTRIES` + 先 `SORT` / `DELETE ADJACENT DUPLICATES`）—— **去重仍必须在驱动集那一侧**。- ⚠️ **老 release 的三条语法边界（7.50 实测）**：① `@` 宿主变量不能与未转义宿主变量混用 —— 同一语句要么全用 `@`，要么全用经典写法；② `IN <range>` 之后不接 `UP TO n ROWS`（报 `"UP" 在此处无效`）—— 把 `UP TO` 留给不带 range 的查询，或把区间改成 `BETWEEN`；③ `SELECT … INTO <结构>` 的列序 / 类型不匹配：7.50 只警告，8.16 报错 —— 用局部结构按 select list 列序声明。三条都在激活时才报，先按目标 release 的写法写完再激活。
+- ⚠️ **版本门槛**：`WITH` + 内表作 JOIN 表只在较新版本支持（不背版本号）。做法是**写下去让语法检查与 ATC 判**；目标系统不支持时，取键那一步回到老写法（驱动集转 range，或 `FOR ALL ENTRIES` + 先 `SORT` / `DELETE ADJACENT DUPLICATES`）—— **去重仍必须在驱动集那一侧**。
+- ⚠️ **老 release 的三条语法边界（7.50 实测）**：① `@` 宿主变量不能与未转义宿主变量混用 —— 同一语句要么全用 `@`，要么全用经典写法；② `IN <range>` 之后不接 `UP TO n ROWS`（报 `"UP" 在此处无效`）—— 把 `UP TO` 留给不带 range 的查询，或把区间改成 `BETWEEN`；③ `SELECT … INTO <结构>` 的列序 / 类型不匹配：7.50 只警告，8.16 报错 —— 用局部结构按 select list 列序声明。三条都在激活时才报，先按目标 release 的写法写完再激活。
+
 ## 六、表有替代对象时改用替代对象
 
 - 检查报 `has a replacement object` ⇒ 按 **entity 名**取数（别写过时的 SQL 视图名）；`TYPES` 里的字段引用不动，换后核对字段名与语义。

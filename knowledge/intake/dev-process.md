@@ -88,21 +88,21 @@
 能用 ⇒ 看它下面有没有当前 user 的未释放子 task：**有，直接用那个 task 写；没有，在这个请求下新建一个子 task 再写**。
 **当前对象没挂在任何未释放请求**（哪怕系统里还有别的未释放请求）⇒ **问用户要不要新建 TR**；不许随手挂到已有请求上 —— 每个修改需求是独立的，那个请求可能属于别的需求。
 
-开工前先 `adt_transport action=preflight`（带 `type` + `name`；要校验某个号就再带 `transportRequest`）取权威事实：`me`（登录用户）、`exists`/`package`、`bookings`（`E071`+`E070`：行是 task 层还是请求层、所属 task/父请求、属主）、`myOpenTasks`、`lock`（`TLOCK`）、`verdict`、`taskToUse` / `taskToCreate`，带号时还有 `transport`（`released` / `ownerIsMe` / `usable` / `nextAction`）。
+开工前先 `adt_transport action=preflight`（带 `type` + `name`；要校验某个号就再带 `transportRequest`）取权威事实：登录用户、对象是否存在与所在包、`E071`+`E070` 的挂靠（行在 task 层还是请求层、所属 task/父请求、属主）、本人未释放 task 清单、锁（`TLOCK`）、以及可用的 task 或需新建 task 的结论；带号时再给该号是否已释放、属主是不是本人、能不能用与下一步。
 
-| `verdict` / 事实 | 怎么做 |
+| 预检结论 / 事实 | 怎么做 |
 |---|---|
-| `ownOpenTask`（挂本人未释放 task） | 直接用 `taskToUse` 当 `transportRequest`；不新建、不问 |
-| `absent`（对象不存在）/ `unbooked`（存在但没挂） | **停下问用户：要不要新建 TR**（哪个 package）；不要因为系统里有未释放请求或 `myOpenTasks` 有值就自己挑一个挂上（每个需求一个请求）；`$TMP` 仅测试。新建用 `adt_transport_write action=create`，读回 `tasks[].number` 当 task 号 |
-| `foreignOpenTask`（挂他人 task/请求） | 先告诉用户挂在哪、属主是谁，问：挂到对方下（要属主同意，回执加 `confirmForeignRequest: true`）还是新建自己的 TR；同意才写 |
-| `parentRequestBooking`（对象已在请求层） | **只是事实，不归本轮处理**：不挪 SE09、不清理、不因此停下；我们的写入看 `taskToUse` / `taskToCreate`，都没有就按上一条问用户 |
-| 带 `transportRequest` 的 `transport` | `released: true` ⇒ 号已释放，不能用（问用户后新建）；`ownerIsMe: false` ⇒ 先问用户，同意才能写别人名下；`usable: true` ⇒ 用 `taskToUse`，或 `taskToCreate`（请求下没有你的子 task；写入通道会解析并在必要时建一个） |
-| `lock`（`TLOCK` 有值） | 如实转告（锁在哪个请求、谁锁的）；SAP 回包拒绝时把原文报给用户，不盲试 |
+| 挂本人未释放 task | 直接用回包给的 task 号当 `transportRequest`；不新建、不问 |
+| 对象不存在 / 存在但没挂 | **停下问用户：要不要新建 TR**（哪个 package）；不要因为系统里有未释放请求或本人有未释放 task 就自己挑一个挂上（每个需求一个请求）；`$TMP` 仅测试。新建用 `adt_transport_write action=create`，读回新建请求的子 task 号当 task 号 |
+| 挂他人 task/请求 | 先告诉用户挂在哪、属主是谁，问：挂到对方下（要属主同意，回执加 `confirmForeignRequest`）还是新建自己的 TR；同意才写 |
+| 对象已在请求层 | **只是事实，不归本轮处理**：不挪 SE09、不清理、不因此停下；我们的写入看回包给的可用 task 或需新建 task 的提示，都没有就按上一条问用户 |
+| 带号校验 | 号已释放 ⇒ 不能用（问用户后新建）；属主不是本人 ⇒ 先问用户，同意才能写别人名下；号可用 ⇒ 用回包给的 task，或按回包在该请求下新建子 task（回包会提示是否已有你的子 task） |
+| 有锁（`TLOCK` 有值） | 如实转告（锁在哪个请求、谁锁的）；SAP 回包拒绝时把原文报给用户，不盲试 |
 
 - ⚠️ **`E071.TRKORR` 是任务号，不是请求号**：先 `E071 WHERE OBJ_NAME = '<对象>'` 拿 task 号 → `E070 WHERE TRKORR = <task>` 看 `STRKORR`（父请求）与 `TRSTATUS`。拿请求号直接查 `E071` 得 0 行，**不代表对象不在那个请求里**。
 - ⚠️ **传错号会被当场拒**（`CTS_WBO_API 020` 会点名那个请求/task）：按回包点名的号重做，不盲试、不换包。
 - ⚠️ **请求层挂靠（`E071` 行 `TRKORR` 等于请求号）不是我们的写入**：见到就如实记录，不处理。
-- ⚠️ **`transport.confirmed: false` 不等于「没进请求」**：对象已记在某个请求里时，检查列不出「为它开放的请求」，这是正常态；要证归属就用 `preflight` 或 `adt_transport action=get <请求>` 列对象。
+- ⚠️ **检查答「已记录但未确认」不等于「没进请求」**：对象已记在某个请求里时，检查列不出「为它开放的请求」，这是正常态；要证归属就用 `preflight` 或 `adt_transport action=get <请求>` 列对象。
 - **可改 / 已释放只认 `E070-TRSTATUS`**（列表筛出来的不算判据）。
 - **一个开发需求一个请求**；合并请求是项目侧决定，用户明确要求时才照做。
 - **每个开发请求只传送一次**。

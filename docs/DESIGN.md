@@ -7,7 +7,7 @@
 | 谁 | 负责 | 例子 |
 |---|---|---|
 | **MCP**（`adt_*` 工具） | 远端事实与策略 | 读源码、建对象、激活、传请求、锁、包与对象名白名单、dev/qas/prd 模式、目的地与传输请求白名单、SQL 只读、回读校验 |
-| **本包**（skill / instruction） | 判断、流程、验收 | 该不该建、叫什么名、按什么顺序做、什么算做完、什么必须先问 |
+| **本包**（skill） | 判断、流程、验收 | 该不该建、叫什么名、按什么顺序做、什么算做完、什么必须先问 |
 
 **判据**：一个问题如果 MCP 已经能答或能拒，本包**不重复讲**。
 
@@ -16,7 +16,7 @@
 - 锁机制、死锁排查、SM12 —— MCP 的锁与会话已经管了；
 - `Z*` / `Y*` 能不能写 —— 由 MCP 的 `writePackages` 策略控制，包不重复判；
 - 各系统地址、客户机号、账号 —— 用 `adt_system_list` / `adt_system_facts` 现查，包不存；
-- 工具的调用形状、返回字段、错误码、重试策略 —— 工具自己的说明与回包就是答案，包写了只会写旧（`check.mjs` 的「写法」一节会拦下来）。
+- 工具的调用形状、返回字段、错误码、重试策略 —— 工具自己的说明与回包就是答案，包写了只会写旧（`check.mjs` 的「写法」一节会拦下来；已实测 / 已钉住的判据键例外见 `contracts/20-writing.md` §2）。
 
 **联动**：两仓只通过 MCP 的自描述面（`tools/list` · `adt_help` · `adt_catalog_search`）与一份生成的关系图契约相连。关系图由 `config/mcp-contract.json` 经 `tools/sync-contract.mjs` 同步进两仓 README；工具/动作/参数的核对只在**有上游时**发生：本地两仓并排时 `tools/check.mjs` 自动核对，`abap-atlas` 发版后由 `contract.yml` 按发布版本触发同一条检查（`--require-upstream`）。`ci.yml` 不克隆上游 main，所以上游改名、换代、临时坏掉都不会拖红本仓的日常提交。**MCP 已机判或已在文档里写清的规则，本包不复述**：发现重复就删，只留判断、顺序、验收与 ABAP 知识。
 
@@ -25,7 +25,7 @@
 ## 二、三层结构
 
 ```text
-agents/abap-atlas.agent.md  唯一的入口（选中它才会用本包）；同时是安装后的唯一入口
+SKILL.md                    唯一入口（普通 IDE 按 description 命中；Orca 开发 bot 由 SOUL.md 指过来）
   ↓ 先判模式与平台门禁
 knowledge/route/modes.md · knowledge/intake/platform-gate.md
   ↓ 按需求选一个块
@@ -44,7 +44,7 @@ knowledge/        55 册知识：core gotcha / reference / 案例库，按开发
 
 **平台门禁**（`knowledge/intake/platform-gate.md`）：写代码前先判系统/版本、ABAP 语言版本（Standard / ABAP for Cloud Development / ABAP for Key Users）、Clean Core 扩展层级与 released API；ABAP Cloud 下先改路线再选卡。
 
-**触发入口**：`SKILL.md` 的 description 参与客户端的自动路由，模型按描述命中本包；选中 `abap-atlas` agent 或手动 `/abap-atlas` 也能进入。`--client` 全局入口与 agent 是可选通道。客户端专有 frontmatter 只放适配层，核心 skill 只用规范字段。
+**触发入口**：`SKILL.md` 的 description 参与自动路由，模型按描述命中本包；Orca ADE 只保留单个开发 bot `abap-atlas`，模板在 `orca/SOUL.md` 与 `orca/MEMORY.md`，由 `SOUL.md` 指到 bot home 的 `skills/abap-atlas/SKILL.md`。大任务 / 并行任务用 Orca worker（`orca orchestration worker-start ...`）按需协助，没有常驻协作 bot；Bots 文件夹与群聊由 owner 在 Orca UI 管理（单 bot 归属即可），`install --orca` 只写 bot home 文件 / MCP / 设置，不创建或修改文件夹、群聊或成员关系。这个 bot 按 `SKILL.md` 与块地图处理 ABAP / CDS / RAP 后端全部阶段：FS / intake、技术设计、建改对象、报表、增强、接口、dynpro、文件读写、迁移、性能、排错、查数、单测、审查与交付。全包只有这一个入口，frontmatter 只留 `name` / `description`；不再有客户端专属入口块或 agent 文件。安装器支持双模式：普通 IDE 默认 `.agents/skills/abap-atlas/`；Orca 模式默认装到单个开发 bot `abap-atlas` 的 bot home 的 `skills/abap-atlas/` 并挂 MCP，`--bot <名称>` 只针对该单个 bot，`--skills-only` 只写 skill 包体与 manifest（跳过 SOUL / MEMORY / MCP，供外部控制面维护 SOUL / MEMORY 的 bot 使用），`--force-soul` 覆盖被判 preserved 的 SOUL（先备份旧文件，MEMORY 仍保护）。
 
 ## 三、卡片为什么是固定七节
 
@@ -104,14 +104,17 @@ knowledge/        55 册知识：core gotcha / reference / 案例库，按开发
 
 | 脚本 | 证明什么 |
 |---|---|
-| `tools/check.mjs` | 结构自洽：引用无死链、工具 id 真的存在、没有占位名、没有隐私泄漏、块地图与卡片 description 同步 |
+| `tools/check.mjs` | 结构自洽：引用无死链、工具 id 真的存在、没有占位名、块地图与卡片 description 同步 |
 | `tools/build-index.mjs` | 生成 `cards/index.json` 元数据；`--check` 防漂移 |
 | `tools/build-routes.mjs` | 从卡片 description 生成块地图卡清单；`--check` 防漂移 |
+| `tools/cli.test.mjs` | 用临时沙箱与 mock `orca` 验证普通模式与 Orca 单开发 bot 模式（默认目标 `abap-atlas`）的安装 / 冲突 / 迁移 / 卸载 / doctor |
 | `tools/eval-report.mjs` | 把 `grading.json` / `timing.json` 汇总成 `benchmark.json`（通过率 / tokens / 耗时 / 工具调用） |
 | `tools/lint.test.mjs` | ABAP 源码判据本身是对的（拿反例验规则） |
 | `tools/check-private.mjs` | 清空私有层后全绿 ⇒ 没有任何能力依赖本机配置 |
 
 **包自己的质量靠这些脚本兜**：改了册子、改了卡、改了规则，跑一遍就知道有没有把别处弄坏。它们也在 `npm test` 里。
+
+内容 / 结构 / 契约检查在本仓；格式（LF / BOM）与隐私检查由维护流水线负责（不在本仓阻断）。
 
 ## 八、不做什么
 
@@ -149,14 +152,14 @@ knowledge/        55 册知识：core gotcha / reference / 案例库，按开发
 
 | 项 | 数量 |
 |---|---|
-| 任务卡 | 21 张（≈ 31.2k est-tok） |
+| 任务卡 | 21 张（≈ 31.8k est-tok） |
 | 知识册 | 55 册（另有 3 张块地图） |
-| 引用 | 相对链接与 `knowledge/…` 路径（`check.mjs` 逐条验，数量随内容变化） |
+| 引用 | 相对链接、`knowledge/…` 路径与 `文件.md` §N 节号（`check.mjs` 第 2 / 24 项逐条验，数量随内容变化） |
 | 孤儿册 | 0（`check.mjs` 硬检查） |
 | 单册上限 | 知识册 ≤ 16 KB、任务卡 ≤ 9 KB、块地图 ≤ 8 KB、入口 ≤ 3.5 KB（`check.mjs` 第 11 项） |
-| 自测 | `npm test` 一条命令：lint / 结构 / 私有层 / 生成物同步 |
+| 自测 | `npm test` 一条命令：lint / CLI / 结构 / 私有层 / 生成物同步 |
 
-实测：一张卡约 1.5k tok（最大 8.2 KB），一册知识最大 11.7 KB，块地图最大 7.6 KB。控体量的手段是**路由分层**与**按症状读取**，不是把册子写短。实际上下文成本还要计入 MCP 工具 schema、skill 加载后跨轮常驻与工具返回；用评测与客户端上下文视图实测，不以单次估算代替。
+实测：一张卡约 1.5k tok（最大 8.8 KB），一册知识最大 12.5 KB，块地图最大 7.6 KB。控体量的手段是**路由分层**与**按症状读取**，不是把册子写短。实际上下文成本还要计入 MCP 工具 schema、skill 加载后跨轮常驻与工具返回；用评测与客户端上下文视图实测，不以单次估算代替。
 
 ### 上下文预算
 
@@ -170,28 +173,29 @@ knowledge/        55 册知识：core gotcha / reference / 案例库，按开发
 
 ## 十、机器兜住的东西
 
-- **入口路由**：`check.mjs` 第 14 项 —— 所有入口都带三张块地图、两张直连卡（`fs-intake` / `abap-tech-design`）、`no-mcp` 册与「相对包根」的路径约定。
+- **入口路由**：`check.mjs` 第 14 项 —— 唯一入口 `SKILL.md` 带三张块地图、两张直连卡（`fs-intake` / `abap-tech-design`）、`no-mcp` 册与「相对包根」的路径约定。
 - **块地图只做卡路由**：`check.mjs` 第 15 项 —— 块地图里出现册子路径就失败；只允许 `route/atlas.md` / `verify/atlas-evidence.md` / `route/no-mcp.md` / `route/modes.md` / `intake/platform-gate.md` / `verify/quality-gates.md` / `gotchas/index.md` 跨卡通用。
 - **块地图路由同步**：`check.mjs` 第 23 项 —— 块地图的卡清单必须等于卡片 `description` 的生成结果；`tools/build-routes.mjs --check` 兜底。
 - **§7 预算**：`check.mjs` 第 16 项 —— 必读 ≤ 5 册，且每张卡分「必读 / 按需」。
 - **触发题集**：`check.mjs` 第 17 项 —— 每卡 5 条 should / 3 条 shouldNot，`shouldNot` 指向的卡必须真存在。
 - **描述边界**：`check.mjs` 第 18 项 —— 每张卡的 `description` 要点名至少一张兄弟卡，易混时直接写「用哪张」。
-- **入口块同一性**：`check.mjs` 第 19 项 —— 四个标记块入口（`claude` / `agents` / `gemini` / `aider`）内容必须一致，差异只该在文件名上。
-- **入口指针同一性**：`check.mjs` 第 20 项 —— 各客户端入口是同一份指针文案，只差 frontmatter 与标记；路由正文只在 `SKILL.md`。
+- **单入口与卡片命名**：`check.mjs` 第 19 项 —— 包根 `SKILL.md` 是唯一入口，frontmatter 只留 `name` / `description`；不存在 `entry/`、`agents/` 与 `.github/copilot-instructions.md`；卡片一律 `cards/*/card.md`，不留旧 `SKILL.md`。
+- **入口路径与发布清单**：`check.mjs` 第 20 项 —— `SKILL.md` 不引用卡片旧文件名（`SKILL.md` 只作入口）；仓库 `package.json` 的 `files` 含 `orca`、不含 `agents` / `entry`；单个开发 bot 的 `orca` 模板（`orca/SOUL.md` / `orca/MEMORY.md`）在位且带 `skills/abap-atlas/SKILL.md`、红线锚点与 bot 名，`orca/` 下不再保留额外 bot 模板目录。
 - **行为用例**：`check.mjs` 第 10 项 —— `evals/cases/` 至少 3 条，且用例的 `assertions` 只能指向 `lint.mjs` / `naming.patterns` 里真有的规则。
 - **孤儿册与册头**：`check.mjs` 第 7 项 —— 每册至少被卡片 / 块地图 / 另一册指向；册头前 12 行要有「一句话」与「→」下一步指向。
-- **可达性**：`check.mjs` 第 12 项 —— 每张卡要么在入口表直连，要么被且只被一张块地图收录；块地图列了不存在的卡也报。源码看包根的 `SKILL.md` 与 `entry/`，装好的副本看 `skills/abap-atlas/SKILL.md`。
+- **可达性**：`check.mjs` 第 12 项 —— 每张卡要么在入口表直连，要么被且只被一张块地图收录；块地图列了不存在的卡也报。源码与装好的副本都看包根的 `SKILL.md`。
 - **卡名交叉引用**：`check.mjs` 第 13 项 —— 卡片与册子里反引号写出的 `abap-*` / `rap-*` / `cds-*` / `fs-*` 名字必须是真存在的卡（册名与 MCP 服务名除外）。
 - **体量上限**：`check.mjs` 第 11 项 —— 知识册 ≤ 16 KB、任务卡 ≤ 9 KB，到顶先拆再写。
-- **写法**：`check.mjs` 第 9 项 —— 模棱两可词（反例清单 → `contracts/20-writing.md` §1）、工具层报错名、历史叙事词，命中即失败；卡片七节与 §1 的「不适用」也在这里查。规范在 `contracts/20-writing.md`。
+- **写法**：`check.mjs` 第 9 项 —— 模棱两可词（反例清单 → `contracts/20-writing.md` §1）、工具层报错名与已列出的返回字段名、历史叙事词，命中即失败；卡片七节与 §1 的「不适用」也在这里查。规范在 `contracts/20-writing.md`（判据键例外见 §2）。
+- **节号引用**：`check.mjs` 第 24 项 —— 反引号里的 `文件.md` §N 必须真的有这一节（卡片数字节、知识册中文节都认）；文件本身缺失由第 2 项报。
 
 ### 评测：触发题集常备，行为用例按需长
 
 这里不是一套要一次跑完的考卷，而是**改完 skill 之后能问一句「这次改对了吗」的工具**。
 
 - **触发层常备**：`evals/triggers.json` 每卡 5 条该中 / 3 条不该中，形状由 `check.mjs` 第 17 项盯着；路由错了就往里加一条。description 改动跑 `node tools/build-routes.mjs` 生成块地图路由块。
-- **行为层覆盖**：`evals/cases/` 现有 23 条用例（报表、静默排错、交付、建对象、改对象、增强、单测、CDS、查数、迁移、RAP、Dynpro、文件、表单、接口、性能、审查、技术方案、FS 解读、RAP 行为/数据层、系统事实等）；新卡踩坑时补。
-- **基线与指标**：同一题跑 `with_skill` / `without_skill`（或旧版 / 新版）两遍，干净上下文；记录 `grading.json` 与 `timing.json`（`total_tokens` / `duration_ms` / 可选 `tool_calls`），用 `node tools/eval-report.mjs <run>` 汇总 `benchmark.json`。改 description / 路由 / 步骤 / 规则 / 工具面后跑对应题，按指标决定保留或删减规则。
+- **行为层覆盖**：`evals/cases/` 现有 25 条用例（报表、静默排错、交付、建对象、改对象、增强、单测、CDS、查数、迁移、RAP、Dynpro、文件、表单、接口、性能、审查、技术方案、FS 解读、RAP 行为/数据层、系统事实、标准表守卫、多处改动逐处激活等）；新卡踩坑时补。
+- **基线与指标**：同一题跑 `with_skill` / `without_skill`（或旧版 / 新版）两遍，干净上下文；记录 `grading.json` 与 `timing.json`（`total_tokens` / `duration_ms` / 按需记录 `tool_calls`），用 `node tools/eval-report.mjs <run>` 汇总 `benchmark.json`。改 description / 路由 / 步骤 / 规则 / 工具面后跑对应题，按指标决定保留或删减规则。
 - **触发优化**：题集按 train / validation 拆分，每条跑 3 次记触发率；只用 train 的失败改 description，避免过拟合。
 - **跑法与记录**：`evals/README.md` —— 触发结果记 `evals/trigger-runs/<日期>.md`，行为结果记 `grading.json` / `timing.json`。
 - **运行记录不入库、不进包**：`evals/runs/` 与 `evals/trigger-runs/` 里有系统 id、客户机、对象名、真实读数，是客户独有数据。`.gitignore` 已忽略两个目录，`package.json` 的 `files` 也不带 `evals`；`check.mjs` 把这两条当门禁（改回去就失败）。
