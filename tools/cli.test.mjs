@@ -2,12 +2,14 @@
 // 普通模式覆盖：默认 .agents、--user、预演、幂等、冲突、--force 备份、旧版迁移、卸载、--json。
 // Orca 模式用 mock orca 可执行文件与临时 HOME，覆盖：默认单个开发 bot abap-atlas、
 // 无 bot 零写入、-2 目录定位、SOUL/MEMORY 规则、MCP own 跳过 / 添加 / 失败、卸载只删自加项、doctor。
-// 用法：node tools/cli.test.mjs
+// 用法：node tools/cli.test.mjs（父进程并发跑子进程；`--case <index>` 单用例子模式；
+// 并发上限默认按 CPU 自适应，可用环境变量 AAS_CLI_TEST_CONCURRENCY 覆盖）
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { PACK, readText } from "./lib.mjs";
 import { ORCA_BOTS } from "./orca-bots.mjs";
 
@@ -1126,27 +1128,131 @@ function botHomeExists(dir) {
   return fs.existsSync(dir) && fs.statSync(dir).isDirectory();
 }
 
-let failed = 0;
-for (const item of cases) {
+function cleanupBoxes() {
+  for (const dir of boxes.splice(0)) {
+    try {
+      fs.rmSync(dir, { recursive: true, force: true });
+    } catch {
+      // 沙箱删不掉不影响结论：它在临时目录里，系统会收。
+    }
+  }
+}
+
+function runCase(item) {
   let problem = null;
   try {
     problem = item.fn();
   } catch (error) {
     problem = String(error && error.message ? error.message : error);
   }
-  if (problem) {
-    failed += 1;
-    console.log(`FAIL ${item.name} — ${problem}`);
-  } else {
-    console.log(`PASS ${item.name}`);
-  }
+  return problem ? String(problem) : null;
 }
-for (const dir of boxes) {
+
+const RESULT_MARKER = "@@AAS_CLI_CASE@@";
+
+/** 并发上限：默认取可用 CPU 的 60%（1 核串行，其余 2–10），可用 AAS_CLI_TEST_CONCURRENCY 覆盖。 */
+function caseConcurrency() {
+  const raw = process.env.AAS_CLI_TEST_CONCURRENCY;
+  if (raw && /^\d+$/.test(raw) && Number(raw) >= 1) return Number(raw);
+  const cpu =
+    (typeof os.availableParallelism === "function" ? os.availableParallelism() : os.cpus().length) || 1;
+  if (cpu <= 1) return 1;
+  return Math.min(10, Math.max(2, Math.ceil(cpu * 0.6)));
+}
+
+function runCaseChild(index) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "--case", String(index)], {
+      cwd: PACK,
+      env: process.env,
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true,
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk;
+    });
+    let settled = false;
+    const finish = (code, signal, spawnError = null) => {
+      if (settled) return;
+      settled = true;
+      let payload = null;
+      const line = stdout
+        .split(/\r?\n/)
+        .reverse()
+        .find((entry) => entry.startsWith(RESULT_MARKER));
+      if (line) {
+        try {
+          payload = JSON.parse(line.slice(RESULT_MARKER.length));
+        } catch {
+          payload = null;
+        }
+      }
+      let problem;
+      if (payload && payload.ok === true && code === 0) problem = null;
+      else if (payload && payload.problem) problem = String(payload.problem);
+      else {
+        const detail =
+          (spawnError ? String(spawnError.message) : (stderr || stdout).trim().slice(-800)) || "无输出";
+        problem =
+          "子进程异常退出（exit " + code + (signal ? "，signal " + signal : "") + "）：" + detail;
+      }
+      resolve({ name: cases[index].name, problem });
+    };
+    child.on("error", (error) => finish(-1, null, error));
+    child.on("close", (code, signal) => finish(code, signal));
+  });
+}
+
+async function runAll() {
+  const total = cases.length;
+  const limit = Math.min(caseConcurrency(), Math.max(1, total));
+  const results = new Array(total);
+  let next = 0;
+  let failed = 0;
+  let printed = 0;
+  const flush = () => {
+    while (printed < total && results[printed]) {
+      const { name, problem } = results[printed];
+      if (problem) {
+        failed += 1;
+        console.log(`FAIL ${name} — ${problem}`);
+      } else {
+        console.log(`PASS ${name}`);
+      }
+      printed += 1;
+    }
+  };
+  const workers = Array.from({ length: limit }, async () => {
+    while (next < total) {
+      const index = next;
+      next += 1;
+      results[index] = await runCaseChild(index);
+      flush();
+    }
+  });
+  await Promise.all(workers);
+  console.log(`\n${total - failed}/${total} 通过`);
+  if (failed) process.exitCode = 1;
+}
+
+if (process.argv[2] === "--case") {
+  const index = Number(process.argv[3]);
+  const item = Number.isInteger(index) && index >= 0 && index < cases.length ? cases[index] : null;
+  let problem;
   try {
-    fs.rmSync(dir, { recursive: true, force: true });
-  } catch {
-    // 沙箱删不掉不影响结论：它在临时目录里，系统会收。
+    problem = item ? runCase(item) : "未知用例索引：" + process.argv[3];
+  } finally {
+    cleanupBoxes();
   }
+  process.stdout.write(RESULT_MARKER + JSON.stringify({ ok: !problem, problem }) + "\n");
+  if (problem) process.exitCode = 1;
+} else {
+  await runAll();
 }
-console.log(`\n${cases.length - failed}/${cases.length} 通过`);
-if (failed) process.exitCode = 1;

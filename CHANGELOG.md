@@ -4,6 +4,13 @@ Notable changes to this package, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.7] - 2027-01-01
+
+### Changed
+
+- `knowledge/deliver/deliver.md` now describes the measured `TADIR` lifecycle for transportable packages: deleting an object keeps its `TADIR` row until the request is released (8.16 leaves `DELFLAG='X'`; some 7.50 delete paths such as ADT object delete and package delete leave it blank), and both flagged and blank rows still keep the package non-empty. `allowTadirDelete` lets sweep/purge attempt the row but `TR 024` still refuses it; only the request release removes it.
+- Test runner speed-up: `tools/cli.test.mjs` runs its isolated cases as bounded parallel child processes and `tools/test.mjs` runs the independent checks concurrently, reducing `npm test` from ~122s to ~38s with the same 43 checks and assertions.
+
 ## [1.0.6] - 2026-12-30
 
 ### Changed

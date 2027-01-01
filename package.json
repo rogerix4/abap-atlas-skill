@@ -1,6 +1,6 @@
 {
   "name": "abap-atlas-skill",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "ABAP / CDS / RAP skill pack for AI agents, built to pair with the abap-atlas MCP server: task cards, red lines and knowledge sheets.",
   "type": "module",
   "license": "PolyForm-Noncommercial-1.0.0",
@@ -44,7 +44,7 @@
     "lint:test": "node tools/lint.test.mjs",
     "cli:test": "node tools/cli.test.mjs",
     "eval:report": "node tools/eval-report.mjs",
-    "test": "node tools/lint.test.mjs && node tools/cli.test.mjs && node tools/build-index.mjs --check && node tools/build-routes.mjs --check && node tools/check.mjs && node tools/check-private.mjs",
+    "test": "node tools/test.mjs",
     "prepublishOnly": "npm test",
     "doctor": "node bin/cli.mjs doctor"
   },
